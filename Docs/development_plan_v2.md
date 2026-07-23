@@ -119,7 +119,7 @@ public class SaveData {
 
 ---
 
-### M3. 스킨 상점 & 기록 조회 UI
+### M3. 스킨 상점 & 기록 조회 UI — ✅ 구현 완료 (UI 배선 대기)
 
 **스킨 데이터** — `SkinData.cs` (ScriptableObject): `id`, `displayName`, `cost`, `Material skinMaterial`(또는 `Color baseColor`).
 - `PlayerBall.cs`에 `ApplySkin(SkinData)` 추가 — 기존 `normalEmission`/`normalAlpha` 대신 스킨의 베이스 색을 렌더러에 적용. `isSpecialState` 오버레이 로직(M1-2)은 스킨 위에 그대로 얹혀서 동작(발판 특수효과는 스킨과 무관하게 유지).
@@ -131,9 +131,15 @@ public class SaveData {
 
 **완료 기준**: 골드로 스킨 구매/장착이 실제 3D 렌더링에 반영되고, 기록 화면에서 5개 난이도의 클리어 여부·최고 기록이 정확히 표시됨.
 
+**구현 결과**:
+- `SaveData`에 `ownedSkinIds`(`List<string>`), `selectedSkinId` 추가. `PlayerDataManager`에 `IsSkinOwned`/`TryBuySkin`/`SelectSkin` 추가.
+- `Assets/01. Script/5. Data/SkinData.cs` 신규 작성(`skinId`, `displayName`, `cost`, `baseColor`). **에디터에서 `Create > Roll Over It > Skin Data`로 실제 스킨 애셋을 만들고 `Assets/Resources/Skins/` 폴더에 넣어야** `PlayerBall`이 `Resources.LoadAll<SkinData>("Skins")`로 자동 인식합니다(스킨별 이름/색/가격은 콘텐츠 결정이라 제가 임의로 만들지 않았습니다).
+- `PlayerBall.Start()`에서 저장된 `selectedSkinId`를 찾아 `ApplySkin()` 자동 적용 — 씬 배선 불필요.
+- `SkinShopUI.cs`, `RecordUI.cs` 신규 작성(`Assets/01. Script/4. UI/`). 기존 `MainMenuController`와 동일하게 **배열 인덱스로 버튼/텍스트를 수동 매칭**하는 방식이라, 에디터에서 스킨 개수만큼 버튼을 만들어 `skins[i]`/`skinButtons[i]`/`skinButtonLabels[i]`에 순서대로 연결해야 동작합니다. `RecordUI`도 난이도 5개용 `TMP_Text` 5개를 순서대로(Practice~Hardcore) 연결 필요.
+
 ---
 
-### M4. 신규 상호작용 요소
+### M4. 신규 상호작용 요소 — ✅ 구현 완료 (에디터 배치 대기)
 
 **열쇠 & 잠긴 문**
 - `Key.cs` (신규, `Item.cs`와 유사 구조): 트리거 픽업 시 `PlayerBall`(또는 스테이지 런타임 상태)에 `hasKey = true` 설정(스테이지 내 휘발성 상태 — 저장 시스템과 무관, 스테이지 재시작 시 리셋).
@@ -147,6 +153,13 @@ public class SaveData {
 **완료 기준**: 열쇠/문/물기둥 프리팹이 만들어지고 최소 1개의 테스트 스테이지에서 정상 동작 확인.
 
 **확인 필요**: 물기둥의 정확한 동작(장애물형 vs 이동보조형), 열쇠가 스테이지당 1개인지 여러 개(문마다 다른 열쇠)인지.
+
+**구현 결과**:
+- `ProjectSettings/TagManager.asset`에 `Key`, `Door` 태그 추가.
+- `Key.cs`, `LockedDoor.cs` 신규 작성(`Assets/01. Script/3. Entities/`). `PlayerBall`에 `heldKeys`(스테이지 한정, 저장 안 됨), `AddKey`/`HasKey`/`ConsumeKey`, 외부에서 사망을 유발할 수 있는 공개 진입점 `Die()` 추가. `PlayerBall.OnTriggerEnter`에 `Door` 태그 분기 추가(`LockedDoor.TryOpen(this)` 호출).
+- `WaterPillar.cs` 신규 작성 — **답변받지 못한 확인사항이라 계획서의 기본 제안(이동보조형/분수 엘리베이터)으로 구현**했습니다. 타이밍 통과형(장애물)을 원하시면 말씀해주세요 — `OnTriggerStay`에서 밀어올리는 대신 `player.Die()` 호출로 바꾸면 됩니다.
+- 열쇠-문 관계는 `requiredKeyId` 문자열 매칭 방식이라 **스테이지당 열쇠-문 다중 조합이 이미 가능**합니다(열쇠/문 오브젝트에 같은 id 문자열만 넣으면 됨).
+- 세 요소 모두 **에디터에서 실제 프리팹(모양/콜라이더/트리거 설정)을 만들고 컴포넌트를 붙여야** 스테이지에 배치할 수 있습니다(M1-2 SpecialPlatform과 동일한 패턴).
 
 ---
 

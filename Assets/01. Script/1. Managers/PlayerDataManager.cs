@@ -58,6 +58,28 @@ public class PlayerDataManager : MonoBehaviour
         return baseGold + firstClearBonus + timeBonus;
     }
 
+    public bool IsSkinOwned(string skinId)
+    {
+        return string.IsNullOrEmpty(skinId) || Data.ownedSkinIds.Contains(skinId);
+    }
+
+    public bool TryBuySkin(SkinData skin)
+    {
+        if (skin == null) return false;
+        if (IsSkinOwned(skin.skinId)) return true;
+        if (Data.gold < skin.cost) return false;
+
+        Data.gold -= skin.cost;
+        Data.ownedSkinIds.Add(skin.skinId);
+        return true;
+    }
+
+    public void SelectSkin(string skinId)
+    {
+        if (!IsSkinOwned(skinId)) return;
+        Data.selectedSkinId = skinId;
+    }
+
     public string ExportSaveCode()
     {
         string json = JsonUtility.ToJson(Data);

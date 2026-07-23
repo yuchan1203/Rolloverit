@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -34,6 +35,9 @@ public class PlayerBall : MonoBehaviour
     private bool isTimerRunning;
     private bool jumpBoost = false;
 
+    // 스테이지 내 휘발성 상태 (저장 데이터와 무관, 스테이지 재시작 시 초기화됨)
+    private readonly HashSet<string> heldKeys = new HashSet<string>();
+
     void Awake()
     {
         rigid = GetComponent<Rigidbody>();
@@ -58,6 +62,26 @@ public class PlayerBall : MonoBehaviour
                 currentEmission = targetMaterial.GetColor("_EmissionColor");
             }
         }
+
+        ApplySelectedSkin();
+    }
+
+    private void ApplySelectedSkin()
+    {
+        if (PlayerDataManager.Instance == null) return;
+
+        string selectedId = PlayerDataManager.Instance.Data.selectedSkinId;
+        if (string.IsNullOrEmpty(selectedId)) return;
+
+        SkinData[] allSkins = Resources.LoadAll<SkinData>("Skins");
+        SkinData selected = System.Array.Find(allSkins, s => s.skinId == selectedId);
+        if (selected != null) ApplySkin(selected);
+    }
+
+    public void ApplySkin(SkinData skin)
+    {
+        if (skin == null) return;
+        baseColor = skin.baseColor;
     }
 
     void Update()
@@ -159,6 +183,27 @@ public class PlayerBall : MonoBehaviour
         }
     }
 
+    // LockedDoor 등 외부 상호작용 컴포넌트가 사망을 유발할 수 있도록 하는 공개 진입점.
+    public void Die()
+    {
+        PlayerDead();
+    }
+
+    public void AddKey(string keyId)
+    {
+        heldKeys.Add(keyId);
+    }
+
+    public bool HasKey(string keyId)
+    {
+        return heldKeys.Contains(keyId);
+    }
+
+    public void ConsumeKey(string keyId)
+    {
+        heldKeys.Remove(keyId);
+    }
+
     void OnTriggerEnter(Collider other)
     {
         if (GameManager.Instance == null) return;
@@ -190,6 +235,11 @@ public class PlayerBall : MonoBehaviour
         else if (other.gameObject.CompareTag("Fire"))
         {
             PlayerDead();
+        }
+        else if (other.gameObject.CompareTag("Door"))
+        {
+            LockedDoor door = other.gameObject.GetComponent<LockedDoor>();
+            if (door != null) door.TryOpen(this);
         }
     }
 }

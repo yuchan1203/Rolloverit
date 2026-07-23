@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 [Serializable]
 public class DifficultyRecord
@@ -15,6 +16,8 @@ public class SaveData
     public int version = 1;
     public int gold;
     public DifficultyRecord[] difficultyRecords;
+    public List<string> ownedSkinIds;
+    public string selectedSkinId = "";
 
     public SaveData()
     {
@@ -23,5 +26,6 @@ public class SaveData
         {
             difficultyRecords[i] = new DifficultyRecord();
         }
+        ownedSkinIds = new List<string>();
     }
 }

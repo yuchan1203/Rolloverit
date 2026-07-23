@@ -14,6 +14,8 @@ TagManager:
   - StageText
   - Fire
   - Pad
+  - Key
+  - Door
   layers:
   - Default
   - TransparentFX
