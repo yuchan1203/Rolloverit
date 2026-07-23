@@ -40,7 +40,7 @@
 
 ## 3. 마일스톤별 상세 설계
 
-### M1. 버그 수정
+### M1. 버그 수정 — ✅ 구현 완료 (에디터 확인 대기)
 
 **1-1. 4단 점프 장애물 점프 횟수 오류**
 
@@ -53,6 +53,7 @@
   → Hardcore는 정확히 설계된 개수(4번)만 허용, 낮은 난이도일수록 여유를 더 줌. HP/제한시간의 `multiply` 곱셈 방식은 그대로 유지(점프 횟수만 분리).
 - 수정 파일: `Assets/01. Script/1. Managers/GameManager.cs` (`SetupStage`, `multiply` 관련 로직 분리).
 - 완료 기준: Stage_4/5를 5개 난이도 모두에서 플레이 시 HUD 점프 카운트가 `baseJumpTime + jumpBuffer[난이도]`와 일치.
+- **구현 결과**: `jumpBuffer = {12, 8, 5, 2, 0}` (Practice~Hardcore) 적용 완료. 유니티 에디터에서 Stage_4/5를 각 난이도로 직접 플레이해 HUD 점프 카운트가 의도대로 나오는지 최종 확인 필요(코드 레벨 리뷰만 진행, 플레이 테스트는 미실시).
 
 **1-2. 발판에 닿아도 공이 변하지 않는 오류**
 
@@ -60,10 +61,11 @@
 - 수정안: 새 컴포넌트 `SpecialPlatform.cs`를 발판 프리팹에 추가. 플레이어와 겹치는 동안 `OnTriggerEnter`에서 `isSpecialState = true`, `OnTriggerExit`에서 `false`. 발판 콜라이더는 트리거로 별도 추가(기존 충돌용 콜라이더와 분리)하거나 `PlayerBall.OnCollisionEnter`에 새 태그 분기 추가.
 - 신규 파일: `Assets/01. Script/3. Entities/SpecialPlatform.cs`.
 - 완료 기준: 지정된 발판에 진입 시 공이 반투명+발광 상태로 전환되고, 벗어나면 원상복귀.
+- **구현 결과**: `SpecialPlatform.cs` 작성 완료(`OnCollisionEnter`/`OnCollisionExit`로 `isSpecialState` 토글, `Player` 태그 확인). **에디터에서 원하는 발판 프리팹/오브젝트에 이 컴포넌트를 직접 붙여야** 실제 씬에서 동작합니다(어떤 발판을 "특수 발판"으로 쓸지는 콘텐츠 배치 결정이라 코드만으로 자동 반영되지 않음).
 
 ---
 
-### M2. 저장 시스템 & 골드 코어 (기반 시스템)
+### M2. 저장 시스템 & 골드 코어 (기반 시스템) — ✅ 구현 완료 (UI 배선 대기)
 
 다른 모든 신규 기능(스킨, 기록, 별, 업적)이 이 데이터 계층에 의존하므로 최우선으로 구축합니다.
 
@@ -106,6 +108,14 @@ public class SaveData {
 **완료 기준**: 클리어 시 골드가 계산·누적되고, "저장 코드 생성" 버튼으로 문자열을 얻은 뒤 새로 코드를 초기화하고 그 문자열을 다시 입력하면 골드/상태가 동일하게 복원됨.
 
 **확인 필요**: 골드 수치·시간 보너스 기준은 제안값이며 밸런스 조정 가능. 저장 코드는 "사용자가 수동으로 복사/붙여넣기 하는 백업 코드" 방식으로 이해했는데(클라우드 자동 저장이 아님), 맞는지 확인 부탁드립니다.
+
+**구현 결과**:
+- `Assets/01. Script/5. Data/SaveData.cs` (`SaveData`, `DifficultyRecord`), `Assets/01. Script/1. Managers/PlayerDataManager.cs` 신규 작성.
+- `PlayerDataManager`는 다른 매니저들처럼 씬에 수동 배치할 필요 없이 `[RuntimeInitializeOnLoadMethod]`로 게임 시작 시 스스로 생성되는 방식 채택(에디터 접근 없이 스크립트만으로 완결시키기 위함). Main 씬에 아무것도 추가할 필요 없음.
+- `GameManager`에 `totalRunTime`(난이도 하나를 끝까지 클리어하는 데 걸린 누적 시간, 재시도 포함) 필드를 추가하고 `LoadNextStage()`에서 배열을 다 돌면 `PlayerDataManager.RegisterDifficultyClear(currentDifficulty, totalRunTime)`를 호출하도록 연결.
+- 골드 공식은 제안값 그대로 적용: `baseGold = {10,20,30,50,80}`, `parTime = {180,150,120,100,90}`(초), 최초클리어 보너스=baseGold, 시간보너스 20/10/0.
+- `ClearSceneUI.cs`에 획득 골드/누적 골드 표시용 `TMP_Text` 필드 2개 추가(옵션, 미연결 시 무시됨).
+- `SaveCodeUI.cs` 신규 작성 — 저장 코드 생성(클립보드 복사)/불러오기 버튼용 컴포넌트. **에디터에서 버튼 OnClick과 TMP 텍스트/입력창을 직접 연결해야** 실제 UI로 동작합니다(현재 Main 씬에 해당 UI 요소 자체가 없어 새로 만들어야 함).
 
 ---
 

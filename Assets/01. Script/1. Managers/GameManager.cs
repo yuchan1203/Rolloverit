@@ -12,6 +12,9 @@ public class GameManager : MonoBehaviour
     private int multiply;
     private int maxHP;
 
+    // 점프 횟수는 HP/제한시간과 달리 배율 곱셈이 아닌 가산 방식 사용 (장애물이 요구하는 baseJumpTime 자체를 보존하기 위함)
+    private static readonly int[] jumpBuffer = { 12, 8, 5, 2, 0 }; // Practice, Easy, Normal, Hard, Hardcore 순
+
     //[Header("--- 난이도별 스테이지 구성 ---")]
     int[] practiceStages = { 1, 7, 8, 6, 9, 11, 12, 16, 14, 10 };
     int[] easyStages = { 1, 7, 8, 6, 9, 11, 12, 16, 14, 10 };
@@ -32,6 +35,11 @@ public class GameManager : MonoBehaviour
     private int currentTime;
     private float elapsedTime = 0f;
     private bool isTimerRunning = false;
+
+    // 난이도 하나를 처음부터 끝까지 클리어하는 데 걸린 총 시간(스테이지별 elapsedTime과 별개, 재시도 포함 누적).
+    // 골드 지급/난이도 기록(PlayerDataManager)에 사용됨.
+    private float totalRunTime = 0f;
+    public float TotalRunTime => totalRunTime;
 
     public int CurrentHP => currentHP;
     public int StageNumber => stageNumber;
@@ -86,6 +94,7 @@ public class GameManager : MonoBehaviour
 
         maxHP = multiply;
         currentHP = maxHP;
+        totalRunTime = 0f;
 
         currentStageIndex = 0;
         int[] stages = GetCurrentStageList();
@@ -108,7 +117,7 @@ public class GameManager : MonoBehaviour
         {
             maxItem = sceneInfo.MaxItem;
             maxTime = 5 * multiply + 10;
-            maxJumpTime = sceneInfo.BaseJumpTime * multiply;
+            maxJumpTime = sceneInfo.BaseJumpTime + jumpBuffer[(int)currentDifficulty];
             currentJumpTime = maxJumpTime;
             currentItem = 0;
             currentTime = 0;
@@ -160,6 +169,10 @@ public class GameManager : MonoBehaviour
 
         if (currentStageIndex >= stages.Length)
         {
+            if (PlayerDataManager.Instance != null)
+            {
+                PlayerDataManager.Instance.RegisterDifficultyClear(currentDifficulty, totalRunTime);
+            }
             SceneManager.LoadScene("Clear");
         }
         else
@@ -201,6 +214,7 @@ public class GameManager : MonoBehaviour
         if (isTimerRunning)
         {
             elapsedTime += Time.deltaTime;
+            totalRunTime += Time.deltaTime;
             currentTime = Mathf.FloorToInt(elapsedTime);
             if (HUDController.Instance != null)
                 HUDController.Instance.UpdateTime();
