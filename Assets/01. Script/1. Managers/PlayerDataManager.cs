@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Text;
 using UnityEngine;
 
@@ -47,6 +48,8 @@ public class PlayerDataManager : MonoBehaviour
 
         record.cleared = true;
         if (clearTime < record.bestTime) record.bestTime = clearTime;
+
+        if (AchievementManager.Instance != null) AchievementManager.Instance.CheckAll();
     }
 
     private int CalculateClearGold(int difficultyIndex, float clearTime, bool isFirstClear)
@@ -71,6 +74,8 @@ public class PlayerDataManager : MonoBehaviour
 
         Data.gold -= skin.cost;
         Data.ownedSkinIds.Add(skin.skinId);
+
+        if (AchievementManager.Instance != null) AchievementManager.Instance.CheckAll();
         return true;
     }
 
@@ -78,6 +83,48 @@ public class PlayerDataManager : MonoBehaviour
     {
         if (!IsSkinOwned(skinId)) return;
         Data.selectedSkinId = skinId;
+    }
+
+    public int GetStageStars(int stageNumber)
+    {
+        StageStarRecord record = Data.stageStars.Find(r => r.stageNumber == stageNumber);
+        return record != null ? record.stars : 0;
+    }
+
+    public void RegisterStageClear(int stageNumber, int stars)
+    {
+        StageStarRecord record = Data.stageStars.Find(r => r.stageNumber == stageNumber);
+        if (record == null)
+        {
+            Data.stageStars.Add(new StageStarRecord { stageNumber = stageNumber, stars = stars });
+        }
+        else if (stars > record.stars)
+        {
+            record.stars = stars;
+        }
+
+        if (AchievementManager.Instance != null) AchievementManager.Instance.CheckAll();
+    }
+
+    public int GetTotalStars()
+    {
+        int total = 0;
+        foreach (StageStarRecord record in Data.stageStars) total += record.stars;
+        return total;
+    }
+
+    // 스테이지를 stagesPerGroup개씩 그룹으로 묶어, 이전 그룹에서 평균 starsPerStageToUnlockNext개의 별을
+    // 모아야 다음 그룹이 열리는 방식(밸런스 조정 가능한 임시값). 그룹 0(첫 묶음)은 항상 해금.
+    private const int stagesPerGroup = 5;
+    private const int starsPerStageToUnlockNext = 2;
+
+    public bool IsStageUnlocked(int stageNumber)
+    {
+        int groupIndex = (stageNumber - 1) / stagesPerGroup;
+        if (groupIndex <= 0) return true;
+
+        int requiredStars = groupIndex * stagesPerGroup * starsPerStageToUnlockNext;
+        return GetTotalStars() >= requiredStars;
     }
 
     public string ExportSaveCode()
@@ -101,6 +148,7 @@ public class PlayerDataManager : MonoBehaviour
                 return false;
 
             Data = loaded;
+            if (AchievementManager.Instance != null) AchievementManager.Instance.CheckAll();
             return true;
         }
         catch (Exception)

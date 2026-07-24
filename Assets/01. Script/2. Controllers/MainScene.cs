@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 public class MainMenuController : MonoBehaviour
@@ -10,8 +11,16 @@ public class MainMenuController : MonoBehaviour
     [SerializeField] private Button hardButton;
     [SerializeField] private Button hardcoreButton;
 
+    [Header("스테이지 선택 모드 (M5)")]
+    [SerializeField] private Button stageSelectButton;
+
     void Start()
     {
+        if (stageSelectButton != null)
+        {
+            stageSelectButton.onClick.RemoveAllListeners();
+            stageSelectButton.onClick.AddListener(OnStageSelectButtonClicked);
+        }
         if (practiceButton != null)
         {
             practiceButton.onClick.RemoveAllListeners();
@@ -43,5 +52,11 @@ public class MainMenuController : MonoBehaviour
     {
         if (AudioManager.Instance != null) AudioManager.Instance.PlayClickSound();
         if (GameManager.Instance != null) GameManager.Instance.SetDifficultyAndLoadStage(difficultyLevel);
+    }
+
+    private void OnStageSelectButtonClicked()
+    {
+        if (AudioManager.Instance != null) AudioManager.Instance.PlayClickSound();
+        SceneManager.LoadScene("StageSelect");
     }
 }

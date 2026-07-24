@@ -7,6 +7,11 @@ public class GameManager : MonoBehaviour
 
     public enum Difficulty { Practice, Easy, Normal, Hard, Hardcore }
 
+    // DifficultyRun: 기존 난이도 순차 진행 방식. StageSelect: 스테이지 하나씩 골라 플레이하는 신규 모드(M5).
+    public enum RunMode { DifficultyRun, StageSelect }
+    private RunMode runMode = RunMode.DifficultyRun;
+    public RunMode CurrentRunMode => runMode;
+
     //[Header("--- 난이도 및 기본 설정 ---")]
     public Difficulty currentDifficulty;
     private int multiply;
@@ -35,6 +40,7 @@ public class GameManager : MonoBehaviour
     private int currentTime;
     private float elapsedTime = 0f;
     private bool isTimerRunning = false;
+    private float currentStageParTime; // 스테이지 모드 별 등급 판정용 (M5)
 
     // 난이도 하나를 처음부터 끝까지 클리어하는 데 걸린 총 시간(스테이지별 elapsedTime과 별개, 재시도 포함 누적).
     // 골드 지급/난이도 기록(PlayerDataManager)에 사용됨.
@@ -84,6 +90,7 @@ public class GameManager : MonoBehaviour
 
     public void SetDifficultyAndLoadStage(int difficultyIndex)
     {
+        runMode = RunMode.DifficultyRun;
         currentDifficulty = (Difficulty)difficultyIndex;
 
         if (currentDifficulty == Difficulty.Practice) multiply = 4;
@@ -121,6 +128,7 @@ public class GameManager : MonoBehaviour
             currentJumpTime = maxJumpTime;
             currentItem = 0;
             currentTime = 0;
+            currentStageParTime = sceneInfo.ParTime;
             UIReset();
         }
         if (SkyboxController.Instance != null)
@@ -128,6 +136,31 @@ public class GameManager : MonoBehaviour
             SkyboxController.Instance.CheckAndUpdateSkybox();
         }
 
+    }
+
+    // 스테이지 선택 모드(M5) 진입점. 난이도 런과 무관하게 특정 스테이지 하나만 로드.
+    // HP/점프 여유는 Normal 난이도 기준으로 고정(별 등급으로 실력을 가리기 때문에 난이도 선택은 별도로 두지 않음).
+    public void LoadSingleStage(int stageNumberToLoad)
+    {
+        runMode = RunMode.StageSelect;
+        currentDifficulty = Difficulty.Normal;
+        multiply = 3;
+        maxHP = multiply;
+        currentHP = maxHP;
+        totalRunTime = 0f;
+
+        SceneManager.LoadScene("Stage_" + stageNumberToLoad.ToString());
+    }
+
+    private int CalculateStars()
+    {
+        float jumpEfficiency = maxJumpTime > 0 ? (float)currentJumpTime / maxJumpTime : 1f;
+        bool jumpGood = jumpEfficiency >= 0.5f;
+        bool timeGood = currentTime <= currentStageParTime;
+
+        if (jumpGood && timeGood) return 3;
+        if (jumpGood || timeGood) return 2;
+        return 1;
     }
 
     public void GetItem()
@@ -163,6 +196,18 @@ public class GameManager : MonoBehaviour
     public void LoadNextStage()
     {
         StopTimer();
+
+        if (runMode == RunMode.StageSelect)
+        {
+            if (PlayerDataManager.Instance != null)
+            {
+                int stars = CalculateStars();
+                PlayerDataManager.Instance.RegisterStageClear(stageNumber, stars);
+            }
+            SceneManager.LoadScene("StageSelect");
+            return;
+        }
+
         currentStageIndex++;
 
         int[] stages = GetCurrentStageList();
@@ -183,9 +228,17 @@ public class GameManager : MonoBehaviour
 
     public void OnPlayerDead()
     {
-        currentHP--;
         StopTimer();
         UIReset();
+
+        // 스테이지 모드(M5)는 별 등급으로 실력을 가리는 방식이라 HP 소모 없이 즉시 같은 스테이지를 재시도.
+        if (runMode == RunMode.StageSelect)
+        {
+            SceneManager.LoadScene("Stage_" + stageNumber);
+            return;
+        }
+
+        currentHP--;
 
         if (currentHP <= 0)
         {

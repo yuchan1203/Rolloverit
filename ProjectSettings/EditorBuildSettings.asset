@@ -74,6 +74,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/05. Scenes/Dead.unity
     guid: 845e444e0f12e264090f1cdf54db2c92
+  - enabled: 1
+    path: Assets/05. Scenes/StageSelect.unity
+    guid: 65d59d5fedef039439a297f3b19dd1aa
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 51783719aec1610428714e342e323b4d, type: 3}
   m_UseUCBPForAssetBundles: 0

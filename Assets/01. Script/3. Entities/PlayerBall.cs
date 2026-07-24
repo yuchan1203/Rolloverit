@@ -109,29 +109,45 @@ public class PlayerBall : MonoBehaviour
         moveInput = value.Get<Vector3>();
     }
 
+    // 모바일 가상 조이스틱(MobileJoystick)이 키보드 입력을 거치지 않고 바로 호출하는 공개 진입점.
+    public void SetMoveInput(Vector3 input)
+    {
+        moveInput = input;
+    }
+
     private void OnJump(InputValue value)
     {
-        if (value.isPressed && isNotJumping && GameManager.Instance != null)
+        if (value.isPressed) TryPerformJump();
+    }
+
+    // 모바일 점프 버튼(MobileJumpButton)이 Input System 콜백을 거치지 않고 바로 호출하는 공개 진입점.
+    public void RequestJump()
+    {
+        TryPerformJump();
+    }
+
+    private void TryPerformJump()
+    {
+        if (!isNotJumping || GameManager.Instance == null) return;
+
+        if (GameManager.Instance.TryJump())
         {
-            if (GameManager.Instance.TryJump())
-            {
-                isNotJumping = false;
-                if (AudioManager.Instance != null) AudioManager.Instance.PlayJumpSound();
+            isNotJumping = false;
+            if (AudioManager.Instance != null) AudioManager.Instance.PlayJumpSound();
 
-                if (jumpBoost)
-                {
-                    jumpBoost = false;
-                    if (AudioManager.Instance != null) AudioManager.Instance.PlaySuperjumpSound();
-                    rigid.AddForce(new Vector3(0, jumpPower * 2f, 0), ForceMode.Impulse);
-                }
-                else rigid.AddForce(new Vector3(0, jumpPower, 0), ForceMode.Impulse);
-
-                if (HUDController.Instance != null) HUDController.Instance.UIReset();
-            }
-            else
+            if (jumpBoost)
             {
-                PlayerDead();
+                jumpBoost = false;
+                if (AudioManager.Instance != null) AudioManager.Instance.PlaySuperjumpSound();
+                rigid.AddForce(new Vector3(0, jumpPower * 2f, 0), ForceMode.Impulse);
             }
+            else rigid.AddForce(new Vector3(0, jumpPower, 0), ForceMode.Impulse);
+
+            if (HUDController.Instance != null) HUDController.Instance.UIReset();
+        }
+        else
+        {
+            PlayerDead();
         }
     }
 

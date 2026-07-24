@@ -8,11 +8,13 @@ public class SceneInformation : MonoBehaviour
     [SerializeField] private int stageNumber;       // 현재 스테이지 번호
     [SerializeField] private int maxItem;         // 현재 스테이지의 총 아이템 수
     [SerializeField] private int baseJumpTime;      // 현재 스테이지의 기본 최대 점프 횟수
+    [SerializeField] private float parTime = 30f;   // 스테이지 모드 3성 판정 기준 시간(초)
 
     // GameManager가 읽어갈 수 있도록 프로퍼티(Getter) 제공
     public int StageNumber => stageNumber;
     public int MaxItem => maxItem;
     public int BaseJumpTime => baseJumpTime;
+    public float ParTime => parTime;
 
     private void Awake()
     {

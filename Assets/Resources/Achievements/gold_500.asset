@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 096c41d26d82d8be274380ebca7b3bf5, type: 3}
+  m_Name: gold_500
+  m_EditorClassIdentifier: Assembly-CSharp::AchievementData
+  achievementId: gold_500
+  title: "\uACE8\uB4DC \uC218\uC9D1 2\uB2E8\uACC4"
+  description: "\uB204\uC801 \uACE8\uB4DC\uAC00 500 \uC774\uC0C1"
+  conditionType: 0
+  requiredValue: 500
