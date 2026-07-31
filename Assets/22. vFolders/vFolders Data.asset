@@ -33,8 +33,20 @@ MonoBehaviour:
     - 6f0dc430eb852774b9df91551d8023be
     - 98ad3a3a117e29544a1a826a97b518a0
     - c74336478c679e54e8f8cf82328acc87
+    - 900e5a6fb8e018040af6e8d9efd88db0
+    - 82d5474bf2468a447a9d3e1a895b58f0
+    - 248d4cfb320e4e74499c53991351be28
+    - 0ca293cd4026446488e58206e194de62
+    - b6679b3f0dea869469219c426ff6ce48
+    - a850761be0b988142aa3623c86c717c4
+    - b239be81c1615b0449c500b020b50ff3
+    - 6751f1995e208854d80dcad761f179cb
+    - ac6d3c0a09a296142a5afca1f1e9ae74
+    - 7134625b4d2f4ed4b8e3add83f9082e7
+    - 5583e06c365ee294aa29b2512bb598bd
+    - 5f835e06db00b6246b485af4937940f7
     values:
-    - iconNameOrGuid: 
+    - iconNameOrGuid: cs Script Icon
       colorIndex: 4
       isIconRecursive: 0
       isColorRecursive: 0
@@ -42,7 +54,11 @@ MonoBehaviour:
       colorIndex: 8
       isIconRecursive: 0
       isColorRecursive: 1
-    - iconNameOrGuid: 
+    - iconNameOrGuid: cs Script Icon
+      colorIndex: 1
+      isIconRecursive: 0
+      isColorRecursive: 0
+    - iconNameOrGuid: cs Script Icon
       colorIndex: 1
       isIconRecursive: 0
       isColorRecursive: 0
@@ -50,15 +66,11 @@ MonoBehaviour:
       colorIndex: 1
       isIconRecursive: 0
       isColorRecursive: 0
-    - iconNameOrGuid: 
-      colorIndex: 1
-      isIconRecursive: 0
-      isColorRecursive: 0
-    - iconNameOrGuid: 
+    - iconNameOrGuid: RawImage Icon
       colorIndex: 1
       isIconRecursive: 0
       isColorRecursive: 1
-    - iconNameOrGuid: 
+    - iconNameOrGuid: Prefab Icon
       colorIndex: 1
       isIconRecursive: 0
       isColorRecursive: 0
@@ -74,15 +86,15 @@ MonoBehaviour:
       colorIndex: 1
       isIconRecursive: 0
       isColorRecursive: 0
-    - iconNameOrGuid: 
-      colorIndex: 8
+    - iconNameOrGuid: RawImage Icon
+      colorIndex: 6
       isIconRecursive: 0
       isColorRecursive: 0
     - iconNameOrGuid: 
       colorIndex: 6
       isIconRecursive: 0
       isColorRecursive: 0
-    - iconNameOrGuid: 
+    - iconNameOrGuid: RawImage Icon
       colorIndex: 1
       isIconRecursive: 0
       isColorRecursive: 0
@@ -98,18 +110,67 @@ MonoBehaviour:
       colorIndex: 6
       isIconRecursive: 0
       isColorRecursive: 0
+    - iconNameOrGuid: PrefabModel Icon
+      colorIndex: 6
+      isIconRecursive: 0
+      isColorRecursive: 0
+    - iconNameOrGuid: TerrainData Icon
+      colorIndex: 8
+      isIconRecursive: 0
+      isColorRecursive: 0
+    - iconNameOrGuid: 
+      colorIndex: 8
+      isIconRecursive: 0
+      isColorRecursive: 0
+    - iconNameOrGuid: 
+      colorIndex: 8
+      isIconRecursive: 0
+      isColorRecursive: 0
+    - iconNameOrGuid: Prefab Icon
+      colorIndex: 1
+      isIconRecursive: 0
+      isColorRecursive: 0
+    - iconNameOrGuid: 
+      colorIndex: 4
+      isIconRecursive: 0
+      isColorRecursive: 0
+    - iconNameOrGuid: 
+      colorIndex: 4
+      isIconRecursive: 0
+      isColorRecursive: 1
+    - iconNameOrGuid: 
+      colorIndex: 4
+      isIconRecursive: 0
+      isColorRecursive: 1
+    - iconNameOrGuid: 
+      colorIndex: 4
+      isIconRecursive: 0
+      isColorRecursive: 1
+    - iconNameOrGuid: 
+      colorIndex: 4
+      isIconRecursive: 0
+      isColorRecursive: 1
     - iconNameOrGuid: 
       colorIndex: 6
       isIconRecursive: 0
       isColorRecursive: 0
     - iconNameOrGuid: 
-      colorIndex: 8
+      colorIndex: 6
+      isIconRecursive: 0
+      isColorRecursive: 1
+    - iconNameOrGuid: 
+      colorIndex: 6
       isIconRecursive: 0
       isColorRecursive: 0
     - iconNameOrGuid: 
-      colorIndex: 8
+      colorIndex: 6
       isIconRecursive: 0
       isColorRecursive: 0
+    - iconNameOrGuid: 
+      colorIndex: 6
+      isIconRecursive: 0
+      isColorRecursive: 1
   bookmarks:
   - guid: 6ecfbab85bb7cf34a910620cd69f82e7
   - guid: 372f7453f53f1a740930920b28646b22
+  - guid: 6f0dc430eb852774b9df91551d8023be
