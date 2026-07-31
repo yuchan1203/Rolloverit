@@ -3163,7 +3163,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d851400fc4d8b424b9f81e5c49c609b8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SceneInformation
-  stageNumber: 0
+  stageNumber: 53
   maxItem: 0
   baseJumpTime: 0
   parTime: 30
