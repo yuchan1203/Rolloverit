@@ -52,7 +52,9 @@ public class AudioManager : MonoBehaviour
         if (bgmSource == null) return;
 
         AudioClip targetClip = defaultBgmSound;
-        if (StageProgression.TryGetStageNumber(sceneName, out int stageNumber)
+        int stageNumber = GameManager.Instance != null ? GameManager.Instance.StageNumber : 0;
+        if (sceneName == "Stage"
+            && StageProgression.IsValidStage(stageNumber)
             && stageBgmSounds != null
             && stageBgmSounds.Length > 0)
         {

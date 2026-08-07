@@ -7,6 +7,12 @@ public class LockedDoor : MonoBehaviour
     [SerializeField] private string requiredKeyId = "key_1";
     [SerializeField] private bool consumeKeyOnOpen = true;
 
+    // 같은 모듈을 한 스테이지에 두 번 이상 쓸 때 StageBuilder가 슬롯별로 호출해 ID 충돌을 막음.
+    public void SetIdPrefix(string prefix)
+    {
+        requiredKeyId = prefix + requiredKeyId;
+    }
+
     public void TryOpen(PlayerBall player)
     {
         if (player.HasKey(requiredKeyId))

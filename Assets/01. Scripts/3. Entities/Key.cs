@@ -5,6 +5,12 @@ public class Key : MonoBehaviour
 {
     [SerializeField] private string keyId = "key_1";
 
+    // 같은 모듈을 한 스테이지에 두 번 이상 쓸 때 StageBuilder가 슬롯별로 호출해 ID 충돌을 막음.
+    public void SetIdPrefix(string prefix)
+    {
+        keyId = prefix + keyId;
+    }
+
     void OnTriggerEnter(Collider other)
     {
         if (!other.CompareTag("Player")) return;
