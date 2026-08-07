@@ -35,6 +35,7 @@ public class PlayerBall : MonoBehaviour
     private bool isTimerRunning;
     private bool jumpBoost = false;
     private bool isDead;
+    private float lastGroundedY;
 
     // 스테이지 내 휘발성 상태 (저장 데이터와 무관, 스테이지 재시작 시 초기화됨)
     private readonly HashSet<string> heldKeys = new HashSet<string>();
@@ -42,6 +43,7 @@ public class PlayerBall : MonoBehaviour
     void Awake()
     {
         rigid = GetComponent<Rigidbody>();
+        lastGroundedY = rigid.position.y;
     }
 
     void Start()
@@ -103,7 +105,8 @@ public class PlayerBall : MonoBehaviour
             currentEmission = Color.Lerp(currentEmission, targetEmission, Time.deltaTime * fadeSpeed);
             targetMaterial.SetColor("_EmissionColor", currentEmission);
         }
-        if (rigid.position.y < -10f)
+        // 상승/하강 모듈은 절대 높이가 스테이지마다 달라지므로, 마지막으로 밟은 바닥 기준 상대 낙하 거리로 판정함.
+        if (rigid.position.y < lastGroundedY - 10f)
         {
             PlayerDead();
         }
@@ -194,11 +197,13 @@ public class PlayerBall : MonoBehaviour
         if (collision.gameObject.CompareTag("Floor"))
         {
             isNotJumping = true;
+            lastGroundedY = rigid.position.y;
         }
         else if (collision.gameObject.CompareTag("Pad"))
         {
             isNotJumping = true;
             jumpBoost = true;
+            lastGroundedY = rigid.position.y;
         }
     }
 

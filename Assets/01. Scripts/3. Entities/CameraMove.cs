@@ -6,8 +6,6 @@ public class CameraMove : MonoBehaviour
     Vector3 Offset;
     void Start()
     {
-        if (SceneInformation.Instance == null) return;
-
         GameObject player = GameObject.FindGameObjectWithTag("Player");
         if (player == null) return;
 

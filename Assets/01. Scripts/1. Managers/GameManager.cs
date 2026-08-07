@@ -13,8 +13,14 @@ public class GameManager : MonoBehaviour
     private float elapsedTime;
     private bool isTimerRunning;
     private float currentStageStarTime;
+    private int pendingStageNumber = 1;
+    private StageCatalog catalogCache;
+
+    private const string StageSceneName = "Stage";
+    private const string CatalogResourcePath = "StageData/StageCatalog";
 
     public int StageNumber => stageNumber;
+    public int PendingStageNumber => pendingStageNumber;
     public int MaxItem => maxItem;
     public int CurrentItem => currentItem;
     public int MaxJumpTime => maxJumpTime;
@@ -23,6 +29,8 @@ public class GameManager : MonoBehaviour
     public float ElapsedTime => elapsedTime;
     public float CurrentStageStarTime => currentStageStarTime;
     public bool IsTimerRunning => isTimerRunning;
+
+    private StageCatalog Catalog => catalogCache != null ? catalogCache : (catalogCache = Resources.Load<StageCatalog>(CatalogResourcePath));
 
     private void Awake()
     {
@@ -36,18 +44,18 @@ public class GameManager : MonoBehaviour
         }
     }
 
-    public void SetupStage(SceneInformation sceneInfo)
+    public void SetupStage(StageSetup setup)
     {
-        if (sceneInfo == null) return;
+        if (setup == null) return;
 
-        stageNumber = sceneInfo.StageNumber;
-        maxItem = sceneInfo.MaxItem;
-        maxJumpTime = Mathf.Max(0, sceneInfo.BaseJumpTime);
+        stageNumber = setup.StageNumber;
+        maxItem = setup.MaxItem;
+        maxJumpTime = Mathf.Max(0, setup.BaseJumpTime);
         currentJumpTime = maxJumpTime;
         currentItem = 0;
         elapsedTime = 0f;
         isTimerRunning = false;
-        currentStageStarTime = sceneInfo.StarTime;
+        currentStageStarTime = setup.StarTime;
 
         if (!StageProgression.IsValidStage(stageNumber))
         {
@@ -66,14 +74,14 @@ public class GameManager : MonoBehaviour
             return false;
         }
 
-        string sceneName = StageProgression.GetSceneName(stageNumberToLoad);
-        if (!Application.CanStreamedLevelBeLoaded(sceneName))
+        if (Catalog == null || !Catalog.HasDefinition(stageNumberToLoad))
         {
-            Debug.LogWarning($"[GameManager] '{sceneName}' 씬이 아직 없거나 Build Settings에 등록되지 않았습니다.");
+            Debug.LogWarning($"[GameManager] Stage {stageNumberToLoad}에 대한 StageDefinition이 아직 없습니다.");
             return false;
         }
 
-        SceneManager.LoadScene(sceneName);
+        pendingStageNumber = stageNumberToLoad;
+        SceneManager.LoadScene(StageSceneName);
         return true;
     }
 
@@ -114,7 +122,7 @@ public class GameManager : MonoBehaviour
             return;
         }
 
-        // 다음 씬이 아직 제작되지 않았다면 선택 화면으로 돌아가므로 Stage 1만 있는 동안에도 안전합니다.
+        // 다음 스테이지의 StageDefinition이 아직 없다면 선택 화면으로 돌아갑니다.
         if (!LoadStage(stageNumber + 1))
         {
             SceneManager.LoadScene("StageSelect");
@@ -130,15 +138,8 @@ public class GameManager : MonoBehaviour
     {
         StopTimer();
 
-        string activeSceneName = SceneManager.GetActiveScene().name;
-        if (StageProgression.TryGetStageNumber(activeSceneName, out _))
-        {
-            SceneManager.LoadScene(activeSceneName);
-        }
-        else if (StageProgression.IsValidStage(stageNumber))
-        {
-            LoadStage(stageNumber);
-        }
+        // pendingStageNumber는 이번 스테이지를 불러올 때 이미 설정돼 있으므로 그대로 재조립됨.
+        SceneManager.LoadScene(StageSceneName);
     }
 
     public void StartTimer()

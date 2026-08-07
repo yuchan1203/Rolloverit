@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2b900ab2b04b4e50ba924a50e0493980, type: 3}
+  m_Name: StageModuleLibrary
+  m_EditorClassIdentifier: Assembly-CSharp::StageModuleLibrary
+  modules:
+  - {fileID: 11400000, guid: 9b9fe6a2630643a3b0b7ecf1d0a22805, type: 2}
+  - {fileID: 11400000, guid: 33ac326a28564381880f5ac9bf78a96c, type: 2}
+  - {fileID: 11400000, guid: 79e7aa8d83c548f4bd6e5a870a3249ae, type: 2}
+  - {fileID: 11400000, guid: a0c0a85606f04ac9ad27dfd316a3ccb9, type: 2}
+  - {fileID: 11400000, guid: 5d1fedd24a8b47e28b953c9a203222ea, type: 2}
+  - {fileID: 11400000, guid: 5ec00c82577f498abfa852199450323e, type: 2}
+  - {fileID: 11400000, guid: c7399239f6bc48778b9124e022c024c4, type: 2}
+  - {fileID: 11400000, guid: 643c8b1dae43422390ea03693f518f47, type: 2}
+  - {fileID: 11400000, guid: bdf7bf75ae5d404496a39b7982200a71, type: 2}
+  - {fileID: 11400000, guid: 6445e3f6e244497db68d2cbe21d844dd, type: 2}
