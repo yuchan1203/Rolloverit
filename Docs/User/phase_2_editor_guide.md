@@ -4,7 +4,7 @@
 
 이 문서는 `Docs/Agent/phase_2_implementation_plan.md`에 따라 Phase 2 코드와 UI 기반이 구현된 뒤, 사용자가 스테이지 보상·스킨·도전과제를 에디터에서 추가하고 점검하는 방법을 설명합니다.
 
-현재 저장소에는 일부 초안 스크립트만 있으므로, Phase 2 구현이 끝나기 전에는 이 문서에 적힌 메뉴나 Inspector 필드가 아직 보이지 않을 수 있습니다.
+Phase 2의 코드·기본 UI 에셋·6개 씬은 구현되어 있습니다. UI 디자인을 바꾸기 전에는 아래 검증 메뉴를 실행해 연결 상태를 확인하세요.
 
 기준 Unity 버전은 `6000.3.15f1`입니다.
 
@@ -20,7 +20,7 @@
 
 ## 2. 최초 1회 Phase 2 UI 설정
 
-Phase 2 구현 후 Unity 상단 메뉴에서 다음을 실행합니다.
+프로젝트에 아직 없는 공통 에셋과 독립 화면만 만들 때는 Unity 상단 메뉴에서 다음을 실행합니다.
 
 ```text
 Roll Over It > Phase 2 > Create Missing UI Assets
@@ -32,16 +32,31 @@ Roll Over It > Phase 2 > Create Missing UI Assets
 - `Assets/05. Scenes/Achievements.unity`
 - 상점 카드 프리팹
 - 도전과제 카드 프리팹
-- 포기 확인 UI 프리팹
 - `Assets/Resources/Settings/EconomySettings.asset`
 
-이미 사용자가 수정한 씬이나 프리팹은 자동으로 덮어쓰지 않아야 합니다. 생성 결과를 확인한 뒤 아래 검증 메뉴를 실행하세요.
+이 메뉴는 이미 사용자가 수정한 씬이나 프리팹을 덮어쓰지 않습니다. 기존 Main/Stage/Clear 씬의 비어 있는 Phase 2 참조까지 설치해야 하면, 씬을 저장한 뒤 다음 명시적 메뉴를 실행합니다.
+
+```text
+Roll Over It > Phase 2 > Install Phase 2 UI Into Existing Scenes
+```
+
+이 메뉴는 이름이 겹치지 않는 `SavePanel`, `StageExitCanvas`, `Phase2ClearResult`, Main의 상점/도전과제 진입 버튼만 추가합니다. 또한 Main/StageSelect에 잘못 남은 `ClearSceneUI`를 제거하고 Build Settings를 6개 씬 순서로 갱신합니다.
+
+생성 또는 설치 결과를 확인한 뒤 아래 검증 메뉴를 실행하세요.
 
 ```text
 Roll Over It > Phase 2 > Validate Phase 2 Setup
 ```
 
 Console에 오류가 나오면 메시지에 표시된 에셋과 필드를 먼저 확인합니다.
+
+코드·저장·보상 규칙의 자동 확인은 다음 메뉴로 실행합니다.
+
+```text
+Roll Over It > Phase 2 > Run Phase 2 Edit Mode Tests
+```
+
+현재 이 검증은 최초/재클리어 보상, 최고 기록 보존, v2 저장 이관, 잘못된 코드의 원자적 거부, 누적 골드 도전과제, 포기 확인 중 입력 차단, 현재 콘텐츠 ID를 검사합니다.
 
 ## 3. Build Settings 확인
 

@@ -136,7 +136,7 @@ public class PlayerBall : MonoBehaviour
 
     private void TryPerformJump()
     {
-        if (!isNotJumping || GameManager.Instance == null || isDead) return;
+        if (!isNotJumping || GameManager.Instance == null || isDead || GameManager.Instance.IsStageInputBlocked) return;
 
         if (!GameManager.Instance.IsTimerRunning)
         {
@@ -176,7 +176,7 @@ public class PlayerBall : MonoBehaviour
     {
         float h = moveInput.x;
         float v = moveInput.z;
-        if (GameManager.Instance == null) return;
+        if (GameManager.Instance == null || GameManager.Instance.IsStageInputBlocked) return;
 
         isTimerRunning = GameManager.Instance.IsTimerRunning;
         if ((h != 0 || v != 0) && !isTimerRunning)
@@ -252,7 +252,7 @@ public class PlayerBall : MonoBehaviour
 
     void OnTriggerEnter(Collider other)
     {
-        if (GameManager.Instance == null) return;
+        if (GameManager.Instance == null || GameManager.Instance.IsStageInputBlocked) return;
 
         if (other.gameObject.CompareTag("Item"))
         {

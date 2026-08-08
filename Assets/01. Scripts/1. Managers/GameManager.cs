@@ -15,9 +15,12 @@ public class GameManager : MonoBehaviour
     private float currentStageStarTime;
     private int pendingStageNumber = 1;
     private StageCatalog catalogCache;
+    private EconomySettings economySettingsCache;
+    private bool stageFinalized;
+    private bool stageInputBlocked;
 
-    private const string StageSceneName = "Stage";
     private const string CatalogResourcePath = "StageData/StageCatalog";
+    private const string EconomySettingsResourcePath = "Settings/EconomySettings";
 
     public int StageNumber => stageNumber;
     public int PendingStageNumber => pendingStageNumber;
@@ -29,8 +32,13 @@ public class GameManager : MonoBehaviour
     public float ElapsedTime => elapsedTime;
     public float CurrentStageStarTime => currentStageStarTime;
     public bool IsTimerRunning => isTimerRunning;
+    public bool IsStageInputBlocked => stageInputBlocked || stageFinalized;
+    public StageClearResult LastStageClearResult { get; private set; }
 
     private StageCatalog Catalog => catalogCache != null ? catalogCache : (catalogCache = Resources.Load<StageCatalog>(CatalogResourcePath));
+    private EconomySettings EconomySettings => economySettingsCache != null
+        ? economySettingsCache
+        : (economySettingsCache = Resources.Load<EconomySettings>(EconomySettingsResourcePath));
 
     private void Awake()
     {
@@ -56,6 +64,10 @@ public class GameManager : MonoBehaviour
         elapsedTime = 0f;
         isTimerRunning = false;
         currentStageStarTime = setup.StarTime;
+        stageFinalized = false;
+        stageInputBlocked = false;
+        LastStageClearResult = null;
+        Time.timeScale = 1f;
 
         if (!StageProgression.IsValidStage(stageNumber))
         {
@@ -81,7 +93,8 @@ public class GameManager : MonoBehaviour
         }
 
         pendingStageNumber = stageNumberToLoad;
-        SceneManager.LoadScene(StageSceneName);
+        Time.timeScale = 1f;
+        SceneManager.LoadScene(GameSceneNames.Stage);
         return true;
     }
 
@@ -111,12 +124,24 @@ public class GameManager : MonoBehaviour
 
     public void CompleteStage()
     {
+        if (stageFinalized || stageInputBlocked) return;
+
+        stageFinalized = true;
         StopTimer();
 
         int stars = StageProgression.CalculateStars(stageNumber, elapsedTime, currentStageStarTime);
-        PlayerDataManager.Instance?.RegisterStageClear(stageNumber, stars, elapsedTime);
+        StageDefinition definition = Catalog != null ? Catalog.GetDefinition(stageNumber) : null;
+        bool isFirstClear = PlayerDataManager.Instance == null || PlayerDataManager.Instance.GetStageStars(stageNumber) == 0;
+        int earnedGold = StageRewardCalculator.Calculate(definition, EconomySettings, stars, isFirstClear);
+        int firstClearBonus = definition != null
+            ? Mathf.Max(0, definition.firstClearBonus)
+            : StageRewardCalculator.DefaultFirstClearBonus;
 
-        SceneManager.LoadScene("Clear");
+        LastStageClearResult = PlayerDataManager.Instance?.CommitStageClear(
+            stageNumber, stars, elapsedTime, earnedGold, isFirstClear, firstClearBonus);
+
+        Time.timeScale = 1f;
+        SceneManager.LoadScene(GameSceneNames.Clear);
     }
 
     public void LoadNextStage()
@@ -126,15 +151,17 @@ public class GameManager : MonoBehaviour
 
     public void OnPlayerDead()
     {
+        if (stageFinalized || stageInputBlocked) return;
         StopTimer();
 
         // pendingStageNumber는 이번 스테이지를 불러올 때 이미 설정돼 있으므로 그대로 재조립됨.
-        SceneManager.LoadScene(StageSceneName);
+        Time.timeScale = 1f;
+        SceneManager.LoadScene(GameSceneNames.Stage);
     }
 
     public void StartTimer()
     {
-        if (isTimerRunning) return;
+        if (isTimerRunning || IsStageInputBlocked) return;
 
         elapsedTime = 0f;
         isTimerRunning = true;
@@ -148,7 +175,32 @@ public class GameManager : MonoBehaviour
 
     public void MainMenuButtonClick()
     {
-        SceneManager.LoadScene("Main");
+        Time.timeScale = 1f;
+        SceneManager.LoadScene(GameSceneNames.Main);
+    }
+
+    public void ReturnToStageSelect()
+    {
+        Time.timeScale = 1f;
+        SceneManager.LoadScene(GameSceneNames.StageSelect);
+    }
+
+    public void AbandonStage()
+    {
+        if (stageFinalized) return;
+
+        stageFinalized = true;
+        stageInputBlocked = true;
+        StopTimer();
+        LastStageClearResult = null;
+        Time.timeScale = 1f;
+        SceneManager.LoadScene(GameSceneNames.StageSelect);
+    }
+
+    public void SetStageInputBlocked(bool blocked)
+    {
+        if (stageFinalized) return;
+        stageInputBlocked = blocked;
     }
 
     private void Update()

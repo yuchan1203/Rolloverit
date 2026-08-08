@@ -17,6 +17,12 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/05. Scenes/Clear.unity
     guid: a017b1cc4a88b714dbdbc5a28cc0517f
+  - enabled: 1
+    path: Assets/05. Scenes/Shop.unity
+    guid: 7355df25ab257454894d25442fcf6445
+  - enabled: 1
+    path: Assets/05. Scenes/Achievements.unity
+    guid: fc47963947041e6468780a323444d847
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 51783719aec1610428714e342e323b4d, type: 3}
   m_UseUCBPForAssetBundles: 0

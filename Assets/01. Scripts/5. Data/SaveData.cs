@@ -12,8 +12,11 @@ public class StageStarRecord
 [Serializable]
 public class SaveData
 {
-    public int version = 2;
+    public const int CurrentVersion = 3;
+
+    public int version = CurrentVersion;
     public int gold;
+    public int lifetimeGoldEarned;
     public List<string> ownedSkinIds;
     public string selectedSkinId = "";
     public List<StageStarRecord> stageStars;

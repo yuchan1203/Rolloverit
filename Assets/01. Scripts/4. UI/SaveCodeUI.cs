@@ -1,35 +1,119 @@
-using UnityEngine;
 using TMPro;
+using UnityEngine;
 
-// 메인 메뉴 등에 배치할 저장 코드 UI. 버튼 OnClick에 OnGenerateCodeButtonClicked/OnLoadCodeButtonClicked를
-// 연결하고, 아래 필드들을 인스펙터에서 해당 TMP 텍스트/입력창에 연결해서 사용.
 public class SaveCodeUI : MonoBehaviour
 {
-    [SerializeField] private TMP_Text saveCodeDisplayText;
-    [SerializeField] private TMP_InputField loadCodeInputField;
+    [SerializeField] private TMP_InputField saveCodeOutputInput;
+    [SerializeField] private TMP_InputField loadCodeInput;
+    [SerializeField] private GameObject loadConfirmPanel;
     [SerializeField] private TMP_Text feedbackText;
+
+    private void Start()
+    {
+        if (saveCodeOutputInput != null) saveCodeOutputInput.readOnly = true;
+        if (loadConfirmPanel != null) loadConfirmPanel.SetActive(false);
+        if (PlayerDataManager.Instance != null) PlayerDataManager.Instance.OnDataChanged += Refresh;
+        Refresh();
+    }
+
+    public void Configure(TMP_InputField output, TMP_InputField loadInput, GameObject confirmPanel, TMP_Text feedback)
+    {
+        saveCodeOutputInput = output;
+        loadCodeInput = loadInput;
+        loadConfirmPanel = confirmPanel;
+        feedbackText = feedback;
+    }
+
+    private void OnDestroy()
+    {
+        if (PlayerDataManager.Instance != null) PlayerDataManager.Instance.OnDataChanged -= Refresh;
+    }
 
     public void OnGenerateCodeButtonClicked()
     {
         if (PlayerDataManager.Instance == null) return;
 
         string code = PlayerDataManager.Instance.ExportSaveCode();
-        if (saveCodeDisplayText != null) saveCodeDisplayText.text = code;
-        GUIUtility.systemCopyBuffer = code;
+        if (saveCodeOutputInput != null) saveCodeOutputInput.text = code;
 
-        if (feedbackText != null) feedbackText.text = "저장 코드가 생성되어 클립보드에 복사되었습니다.";
-        if (AudioManager.Instance != null) AudioManager.Instance.PlayClickSound();
+        try
+        {
+            GUIUtility.systemCopyBuffer = code;
+            SetFeedback("저장 코드가 생성되어 클립보드에 복사되었습니다.");
+        }
+        catch (System.Exception)
+        {
+            SetFeedback("저장 코드가 생성되었습니다. 출력창에서 직접 선택해 복사하세요.");
+        }
+
+        AudioManager.Instance?.PlayClickSound();
+    }
+
+    public void OnCopyCodeButtonClicked()
+    {
+        string code = saveCodeOutputInput != null ? saveCodeOutputInput.text : string.Empty;
+        if (string.IsNullOrWhiteSpace(code))
+        {
+            SetFeedback("먼저 저장 코드를 만드세요.");
+            return;
+        }
+
+        try
+        {
+            GUIUtility.systemCopyBuffer = code;
+            SetFeedback("저장 코드가 클립보드에 복사되었습니다.");
+        }
+        catch (System.Exception)
+        {
+            SetFeedback("자동 복사에 실패했습니다. 출력창에서 직접 선택해 복사하세요.");
+        }
+        AudioManager.Instance?.PlayClickSound();
     }
 
     public void OnLoadCodeButtonClicked()
     {
-        if (PlayerDataManager.Instance == null || loadCodeInputField == null) return;
-
-        bool success = PlayerDataManager.Instance.ImportSaveCode(loadCodeInputField.text);
-        if (feedbackText != null)
+        if (loadCodeInput == null || string.IsNullOrWhiteSpace(loadCodeInput.text))
         {
-            feedbackText.text = success ? "불러오기 완료." : "잘못된 저장 코드입니다.";
+            SetFeedback("불러올 저장 코드를 입력하세요.");
+            return;
         }
-        if (AudioManager.Instance != null) AudioManager.Instance.PlayClickSound();
+
+        if (loadConfirmPanel != null) loadConfirmPanel.SetActive(true);
+        else ConfirmLoad();
+        AudioManager.Instance?.PlayClickSound();
+    }
+
+    public void ConfirmLoad()
+    {
+        if (PlayerDataManager.Instance == null || loadCodeInput == null) return;
+
+        bool success = PlayerDataManager.Instance.ImportSaveCode(loadCodeInput.text);
+        if (success)
+        {
+            SetFeedback("불러오기 완료. 현재 세션 데이터가 교체되었습니다.");
+            if (loadConfirmPanel != null) loadConfirmPanel.SetActive(false);
+        }
+        else
+        {
+            SetFeedback("저장 코드가 올바르지 않습니다. 기존 데이터는 변경되지 않았습니다.");
+        }
+        AudioManager.Instance?.PlayClickSound();
+    }
+
+    public void CancelLoad()
+    {
+        if (loadConfirmPanel != null) loadConfirmPanel.SetActive(false);
+        SetFeedback("불러오기를 취소했습니다.");
+        AudioManager.Instance?.PlayClickSound();
+    }
+
+    private void Refresh()
+    {
+        // 상태 변경 뒤에도 생성된 코드는 그대로 남겨 사용자가 새 코드가 필요한 시점을 분명히 알 수 있게 합니다.
+    }
+
+    private void SetFeedback(string message)
+    {
+        if (feedbackText != null) feedbackText.text = message;
     }
 }

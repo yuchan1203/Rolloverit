@@ -7,6 +7,9 @@ public class SkinData : ScriptableObject
 {
     public string skinId;
     public string displayName;
+    [TextArea] public string description;
     public int cost;
     public Color baseColor = Color.white;
+    public Sprite previewSprite;
+    public int sortOrder;
 }

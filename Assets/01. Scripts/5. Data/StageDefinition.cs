@@ -13,4 +13,8 @@ public class StageDefinition : ScriptableObject
 
     [Header("모듈 recommendedJumps 합계에 더할 여유 점프 수")]
     [Min(0)] public int jumpBudgetSlack = 2;
+
+    [Header("클리어 보상")]
+    [Min(0)] public int baseGoldReward = 10;
+    [Min(0)] public int firstClearBonus = 10;
 }

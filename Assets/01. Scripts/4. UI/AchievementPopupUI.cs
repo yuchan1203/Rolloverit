@@ -12,17 +12,37 @@ public class AchievementPopupUI : MonoBehaviour
     [SerializeField] private float displayDuration = 3f;
 
     private Coroutine hideRoutine;
+    private bool subscribed;
+
+    public void Configure(GameObject root, TMP_Text title, TMP_Text description)
+    {
+        popupRoot = root;
+        titleText = title;
+        descriptionText = description;
+    }
 
     void OnEnable()
     {
-        if (AchievementManager.Instance != null)
-            AchievementManager.Instance.OnAchievementUnlocked += ShowPopup;
+        Subscribe();
+    }
+
+    void Start()
+    {
+        Subscribe();
     }
 
     void OnDisable()
     {
-        if (AchievementManager.Instance != null)
+        if (subscribed && AchievementManager.Instance != null)
             AchievementManager.Instance.OnAchievementUnlocked -= ShowPopup;
+        subscribed = false;
+    }
+
+    private void Subscribe()
+    {
+        if (subscribed || AchievementManager.Instance == null) return;
+        AchievementManager.Instance.OnAchievementUnlocked += ShowPopup;
+        subscribed = true;
     }
 
     private void ShowPopup(AchievementData achievement)

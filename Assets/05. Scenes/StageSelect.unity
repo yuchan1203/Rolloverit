@@ -455,6 +455,8 @@ MonoBehaviour:
   hardButton: {fileID: 0}
   hardcoreButton: {fileID: 0}
   playButton: {fileID: 0}
+  shopButton: {fileID: 0}
+  achievementsButton: {fileID: 0}
 --- !u!4 &521314453
 Transform:
   m_ObjectHideFlags: 0
@@ -736,7 +738,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1489199468}
-  - component: {fileID: 1489199469}
   m_Layer: 0
   m_Name: ButtonManager
   m_TagString: Untagged
@@ -759,20 +760,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 934891617}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1489199469
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1489199467}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: dfa350da732193940ae26e4fd80a697f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ButtonManager
-  earnedGoldText: {fileID: 0}
-  totalGoldText: {fileID: 0}
 --- !u!1 &1556204822
 GameObject:
   m_ObjectHideFlags: 0
