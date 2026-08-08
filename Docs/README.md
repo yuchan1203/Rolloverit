@@ -8,4 +8,6 @@
 
 현재 스테이지 선택 화면을 설정하려면 `User/stage_select_ui_auto_generation.md`를 읽으세요.
 
+Phase 2 구현 기준은 `Agent/phase_2_implementation_plan.md`, 구현 후 에디터 사용 방법은 `User/phase_2_editor_guide.md`에서 확인합니다. 두 문서는 현재 구현 전 기획/안내 상태입니다.
+
 `Archive/` 문서는 삭제하지 않고 보존하지만, 현재 작업의 기준으로 사용하면 안 됩니다.
