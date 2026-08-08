@@ -52,8 +52,12 @@ Roll Over It > Modules > Create New Module Template
 
 ### 3-2. Collision 조정
 
-- `Collision`은 실제 물리 바닥입니다. `Floor` 태그가 붙은 `BoxCollider`가 최소 1개 있어야
-  플레이어가 착지할 수 있습니다.
+- `Collision`은 실제 물리 바닥입니다. 플레이어가 착지하려면 `Floor` **또는** `Pad` 태그가 붙은
+  비-트리거 콜라이더가 필요합니다. 둘은 착지 판정에서 동일하게 취급되므로, 점프대(`Jumppad.prefab`,
+  태그 `Pad`)만 놓은 상승 모듈에는 별도의 `Floor`를 두지 않아도 됩니다.
+- **착지면이 아예 없는 빈 모듈도 정상입니다.** 낙하 구간이나 간격 띄우기용으로 의도적으로 쓸 수
+  있으며, 검증 툴도 이 경우 실패가 아니라 `[주의]`로만 알려줍니다. 필요 없으면 `Collision`
+  오브젝트를 지워도 됩니다.
 - 모듈 길이/폭에 맞게 `Collision`의 `BoxCollider.size`와 위치를 조정하세요. 여러 단(계단식,
   상승/하강)이 필요하면 `Collision` 아래에 `BoxCollider`가 붙은 자식을 더 추가해도 됩니다
   (전부 `Floor` 태그).
@@ -146,6 +150,33 @@ Floor 콜라이더 존재 여부, 아이템 개수, 열쇠/문 개수. `[실패]
 
 ---
 
+## 3-8. 스테이지 선택 화면 버튼 (한 번만 설정하면 끝)
+
+스테이지를 추가할 때마다 버튼을 손으로 만들 필요는 **없습니다**. `StageSelectUI`가 버튼 프리팹
+하나를 복제해 스테이지 수만큼 자동 생성합니다. 최초 1회만 아래처럼 설정하면 됩니다.
+
+1. `StageSelect.unity`를 엽니다. 기존 `Stage_1 Button`~`Stage_7 Button` 중 **하나만 남기고**
+   나머지는 지웁니다.
+2. 남긴 버튼을 `Assets/08. Prefabs/2. Else/` 같은 곳으로 드래그해 **프리팹으로 만들고**, 씬에
+   남아있던 인스턴스는 지웁니다. (버튼 하위에 TMP 텍스트가 있어야 번호/별이 표시됩니다.)
+3. Canvas 아래에 빈 오브젝트를 하나 만들고 이름을 `StageButtonContainer`로 지정합니다.
+4. `StageSelectUI` 컴포넌트의 `Stage Button Prefab`에 2번 프리팹을, `Stage Button Container`에
+   3번 오브젝트를 연결합니다. 구 방식 `Stage Buttons` / `Stage Labels` 배열은 **비워둡니다.**
+
+배치 방식은 두 가지 중 편한 쪽을 고르면 됩니다.
+
+- **GridLayoutGroup 사용(권장)**: `StageButtonContainer`에 `Grid Layout Group` 컴포넌트를 추가하고
+  `Cell Size`/`Spacing`/`Constraint(Fixed Column Count)`를 설정합니다. 이게 붙어 있으면
+  `StageSelectUI`는 좌표를 건드리지 않고 유니티 레이아웃에 맡깁니다. 스테이지가 50개로 늘어나면
+  컨테이너를 `Scroll View`의 Content로 넣으면 스크롤까지 됩니다.
+- **좌표 수식 사용**: 레이아웃 컴포넌트를 붙이지 않으면 `StageSelectUI`의 `Columns`,
+  `Cell Size`, `Spacing`, `First Cell Position` 값으로 직접 계산해 배치합니다.
+  `x = FirstCell.x + 열 * (CellSize.x + Spacing.x)`, `y = FirstCell.y - 행 * (CellSize.y + Spacing.y)`
+
+`Hide Undefined Stages`가 켜져 있으면(기본값) `StageCatalog`에 등록된 스테이지만 버튼으로
+만들어집니다. 즉 **StageDefinition을 추가하고 카탈로그에 등록하는 것만으로 버튼이 자동으로
+늘어납니다.** 끄면 1~50번 전체가 나오고 미제작 스테이지는 "(준비 중)"으로 비활성 표시됩니다.
+
 ## 4. 스테이지 구성하기
 
 모듈이 하나 이상 준비되면 스테이지를 만들 수 있습니다. 이미 예시 3개가 있습니다.
@@ -190,7 +221,8 @@ Roll Over It > Stages > Bake Selected StageDefinition To Preview Scene
 
 ## 6. 흔한 실수 체크리스트
 
-- [ ] Collision에 `Floor` 태그가 붙은 비-트리거 콜라이더가 있는가
+- [ ] 착지가 필요한 모듈이라면 `Floor` 또는 `Pad` 태그의 비-트리거 콜라이더가 있는가
+      (빈 모듈/낙하 구간이면 없어도 정상)
 - [ ] Visual/Decor 안의 MegaCity 메시에 실수로 `Floor` 태그를 달지 않았는가
 - [ ] Exit의 Y가 실제 바닥 높이와 일치하는가 (안 맞으면 다음 모듈과 단차 발생)
 - [ ] Exit의 X가 0인가 (좌우로 안 꺾였는가)

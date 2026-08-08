@@ -56,15 +56,23 @@ public static class StageModuleValidator
             }
         }
 
-        bool hasFloor = false;
+        // 착지할 수 있는 면은 Floor뿐 아니라 Pad(점프대)도 포함됩니다. PlayerBall이 두 태그를 동일하게
+        // 착지로 처리하므로, 점프대만 있는 상승 모듈도 정상입니다.
+        // 아예 아무것도 없는 빈 모듈(낙하 구간, 간격 띄우기용)도 의도적으로 쓸 수 있으므로 실패가 아닌 주의로만 알립니다.
+        bool hasLandingSurface = false;
         foreach (Collider col in prefab.GetComponentsInChildren<Collider>(true))
         {
-            if (!col.isTrigger && col.gameObject.CompareTag("Floor")) hasFloor = true;
+            if (col.isTrigger) continue;
+            if (col.gameObject.CompareTag("Floor") || col.gameObject.CompareTag("Pad"))
+            {
+                hasLandingSurface = true;
+                break;
+            }
         }
-        if (!hasFloor)
+        if (!hasLandingSurface)
         {
-            report.AppendLine("[실패] Floor 태그가 붙은 충돌용(비-트리거) 콜라이더가 없습니다.");
-            ok = false;
+            report.AppendLine("[주의] Floor/Pad 태그가 붙은 착지 가능한 콜라이더가 없습니다. " +
+                              "낙하 구간이나 빈 연결용 모듈로 의도한 것이라면 무시해도 됩니다.");
         }
 
         int itemCount = prefab.GetComponentsInChildren<Item>(true).Length;

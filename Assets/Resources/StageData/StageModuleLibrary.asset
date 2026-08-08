@@ -14,12 +14,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::StageModuleLibrary
   modules:
   - {fileID: 11400000, guid: 9b9fe6a2630643a3b0b7ecf1d0a22805, type: 2}
-  - {fileID: 11400000, guid: 33ac326a28564381880f5ac9bf78a96c, type: 2}
-  - {fileID: 11400000, guid: 79e7aa8d83c548f4bd6e5a870a3249ae, type: 2}
-  - {fileID: 11400000, guid: a0c0a85606f04ac9ad27dfd316a3ccb9, type: 2}
-  - {fileID: 11400000, guid: 5d1fedd24a8b47e28b953c9a203222ea, type: 2}
-  - {fileID: 11400000, guid: 5ec00c82577f498abfa852199450323e, type: 2}
-  - {fileID: 11400000, guid: c7399239f6bc48778b9124e022c024c4, type: 2}
-  - {fileID: 11400000, guid: 643c8b1dae43422390ea03693f518f47, type: 2}
-  - {fileID: 11400000, guid: bdf7bf75ae5d404496a39b7982200a71, type: 2}
-  - {fileID: 11400000, guid: 6445e3f6e244497db68d2cbe21d844dd, type: 2}
+  - {fileID: 11400000, guid: 6ae788d42a1204342a18a20bfa4534fe, type: 2}
+  - {fileID: 11400000, guid: 252685a5d2a0141408ae1d251fc1c158, type: 2}
+  - {fileID: 11400000, guid: b424fbb746f3b694eb8b5ce34c81bcfc, type: 2}
+  - {fileID: 11400000, guid: 474c26aaaf8f0ed49bdcc4b6834fb671, type: 2}
+  - {fileID: 11400000, guid: 7a9e3040c8414ab4697923f1f355bfcb, type: 2}
+  - {fileID: 11400000, guid: e330388be533f8c438f39119d9851466, type: 2}
+  - {fileID: 11400000, guid: dadff8a41379c4f4ebb8fd70ec7d4cb2, type: 2}
+  - {fileID: 11400000, guid: 9073cdc6c8f588a46a46e62d4514b200, type: 2}
+  - {fileID: 11400000, guid: 3343041c528bda541a07b954aca8a417, type: 2}
+  - {fileID: 11400000, guid: 8d1c38d093fc2c447a534c4e17d38de8, type: 2}
