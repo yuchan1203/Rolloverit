@@ -12,30 +12,35 @@
 
 ## 발견 사항
 
-### P0 — GameManager가 실제 씬 흐름에 존재하지 않음
+### 정정 완료 — MasterManager의 공용 매니저 구성
 
-`GameManager.cs`는 자동 생성되지 않고 `GameManager.prefab`도 현재 네 개 핵심 씬에서 사용되지 않는다. `MasterManager.prefab`에는 `MasterManager` 컴포넌트 하나만 있고 자식 매니저가 없다. 이 상태에서 `StageSelectUI.OnStageButtonClicked`는 `GameManager.Instance == null`이라 아무 동작 없이 반환하며, `StageAssembler`도 조립을 중단한다.
+후속 재검사 결과 `MasterManager.prefab`에는 `GameManager`, `AudioManager`, `HUDController`, `SkyboxController` 네 중첩 프리팹이 정상적으로 연결되어 있다. 루트 `MasterManager`의 `DontDestroyOnLoad`가 전체 계층을 유지하므로 선택한 스테이지 번호도 씬 전환 뒤 유지된다.
 
-추가로 `GameManager.Awake()`는 `DontDestroyOnLoad`를 호출하지 않는다. StageSelect에만 배치하면 선택 번호를 기록한 인스턴스가 `Stage` 씬 전환 때 파괴될 수 있다.
+Stage 1 버튼 클릭과 Stage 1 로드도 사용자가 Play Mode에서 확인했다. 따라서 이전의 “GameManager가 실제 흐름에 없다”는 판정은 현재 프리팹 상태에 대해 잘못된 내용이며 철회한다.
 
-권장 해결 방향은 둘 중 하나다.
+현재 유지해야 할 조건:
 
-1. `MasterManager.prefab` 아래에 `GameManager`, `AudioManager`, `HUDController`, `SkyboxController` 프리팹을 중첩해 루트의 `DontDestroyOnLoad` 적용을 받게 한다.
-2. 코드에서 GameManager를 부트스트랩하고 영속화하되 중복 생성 규칙을 함께 정리한다.
+- 네 매니저는 MasterManager 루트의 자식으로 유지한다.
+- 개별 씬에 같은 매니저를 별도로 중복 배치하지 않는다.
+- `MasterManager.prefab` 인스턴스를 `Main`, `StageSelect`, `Stage` 흐름에서 제거하지 않는다.
 
-현재 프로젝트의 프리팹 설계와 사용자 에디터 작업을 고려하면 1번이 가장 작은 변경이다.
+### 수정 완료 — FinishPoint 생성 InvalidCastException
 
-### P1 — 현재 StageSelectUI의 컨테이너 참조가 프리팹 에셋을 가리킴
+`Stage.unity`의 `finishPointPrefab`이 FinishPoint 프리팹 루트 GameObject의 실제 fileID 대신 범용 prefab fileID `100100000`으로 저장되어 있었다. `Instantiate<GameObject>`가 실제 직렬화 참조 타입과 반환 타입을 캐스팅하는 과정에서 `InvalidCastException`이 발생했다.
 
-작업 중인 `StageSelect.unity`에서 `stageButtonPrefab`과 `stageButtonContainer`가 모두 `Stage Button.prefab`의 GUID를 참조한다. 컨테이너는 씬 Canvas 아래의 `RectTransform`이어야 한다. 현재 씬의 `container` 오브젝트는 일반 `Transform`이므로 해당 필드의 올바른 대상도 아니다.
+씬 참조를 FinishPoint 루트 GameObject fileID로 수정했고, `StageAssembler.PlaceFinishPoint`도 비제네릭 Object 생성 결과가 GameObject 또는 Component인 경우를 모두 처리하도록 보강했다.
 
-이 상태에서는 프리팹 에셋의 자식을 파괴하거나 에셋 Transform을 부모로 사용하려는 런타임 오류가 날 수 있다. 수정 방법은 `Docs/User/stage_select_ui_auto_generation.md`에 기록했다.
+### 수정 완료 — StageSelectUI 컨테이너 참조
 
-### P1 — StageAssembler가 Awake 순서에 의존함
+후속 재검사 결과 `stageButtonContainer`는 씬 Canvas 아래의 `StageButtonContainer` RectTransform을 가리키며, 해당 오브젝트에는 `GridLayoutGroup`이 연결되어 있다. `stageButtonPrefab`만 Project의 `Stage Button.prefab`을 가리키므로 현재 연결이 올바르다.
+
+사용자가 Play Mode에서 버튼 3개 표시와 Stage 1 로드를 확인했으므로 이 항목은 완료 처리한다.
+
+### 수정 완료 — StageAssembler가 Awake 순서에 의존함
 
 `StageAssembler.Awake()`가 즉시 `GameManager.Instance`를 요구한다. 같은 씬에서 GameManager도 `Awake()`로 Instance를 설정하면 Unity의 서로 다른 GameObject 간 Awake 호출 순서는 보장되지 않는다. 특히 `Stage.unity`를 직접 Play할 때 조립이 간헐적으로 먼저 실행될 수 있다.
 
-`StageAssembler`의 조립 시작을 `Start()`로 옮기거나 Script Execution Order를 명시하는 편이 안전하다. 영속 GameManager가 이전 씬에서 이미 생성된 정상 흐름에서는 위험이 줄어든다.
+조립 시작을 `Start()`로 옮겨 모든 씬 오브젝트의 `Awake()`가 끝난 뒤 실행되도록 수정했다.
 
 ### P2 — 렌더러가 없으면 낙사 판정도 중단됨
 

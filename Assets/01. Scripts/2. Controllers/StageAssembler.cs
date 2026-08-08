@@ -16,7 +16,7 @@ public class StageAssembler : MonoBehaviour
     private const string LibraryResourcePath = "StageData/StageModuleLibrary";
     private const string CatalogResourcePath = "StageData/StageCatalog";
 
-    private void Awake()
+    private void Start()
     {
         BuildStage();
     }
@@ -89,7 +89,28 @@ public class StageAssembler : MonoBehaviour
             return;
         }
 
-        GameObject finish = Instantiate(finishPointPrefab, transform);
+        // 오래된 씬이나 잘못 저장된 YAML에서 GameObject 필드가 프리팹의 Transform을
+        // 가리키는 경우, 제네릭 Instantiate<GameObject> 내부 캐스트가 실패할 수 있습니다.
+        // Object 오버로드로 복제한 뒤 실제 반환 타입을 정규화해 두 참조 형태를 모두 처리합니다.
+        UnityEngine.Object instance = UnityEngine.Object.Instantiate(
+            (UnityEngine.Object)finishPointPrefab,
+            transform);
+
+        GameObject finish = instance as GameObject;
+        if (finish == null && instance is Component component)
+        {
+            finish = component.gameObject;
+        }
+
+        if (finish == null)
+        {
+            Debug.LogError(
+                $"[StageAssembler] finishPointPrefab 복제 결과가 GameObject/Component가 아닙니다: " +
+                $"{instance?.GetType().FullName ?? "null"}");
+            if (instance != null) Destroy(instance);
+            return;
+        }
+
         finish.transform.position = exitPoint;
     }
 }

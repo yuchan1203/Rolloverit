@@ -4,22 +4,18 @@
 
 현재 데이터 기준으로 `Hide Undefined Stages`가 켜져 있으면 버튼 3개(Stage 1~3)가 나오는 것이 정상입니다.
 
-## 먼저 해결할 필수 조건: 공용 매니저
+## 공용 매니저 상태
 
-현재 `MasterManager.prefab`에는 자식 매니저가 없고 핵심 씬에도 `GameManager`가 없습니다. 이 상태에서는 버튼이 보여도 클릭이 아무 일도 하지 않으며 Stage 씬 조립도 시작되지 않습니다.
+현재 `MasterManager.prefab`은 정상 구성되어 있습니다. 다음 네 프리팹이 MasterManager 루트의 자식으로 연결된 것을 재확인했습니다.
 
-권장 설정:
-
-1. Project 창에서 `Assets/08. Prefabs/2. Else/MasterManager.prefab`을 더블 클릭해 Prefab Mode로 엽니다.
-2. 다음 네 프리팹을 `MasterManager` 루트의 자식으로 드래그합니다.
-   - `GameManager.prefab`
-   - `AudioManager.prefab`
-   - `HUDController.prefab`
-   - `SkyboxController.prefab`
-3. Overrides가 아닌 MasterManager 프리팹 자체에 저장됐는지 확인합니다.
-4. Prefab Mode를 닫습니다.
+- `GameManager.prefab`
+- `AudioManager.prefab`
+- `HUDController.prefab`
+- `SkyboxController.prefab`
 
 `MasterManager` 루트가 `DontDestroyOnLoad`이므로 그 자식들도 `Main → StageSelect → Stage → Clear` 흐름에서 유지됩니다. 각 씬에 네 매니저를 따로 중복 배치하지 마세요.
+
+사용자가 StageSelect 버튼 3개 표시와 Stage 1 버튼의 Stage 1 로드를 확인했으므로 이 부분은 완료 상태입니다.
 
 ## 1. 버튼 프리팹 확인
 
@@ -36,7 +32,7 @@ Button의 On Click 목록은 비워두세요. 클릭 이벤트는 `StageSelectUI
 
 ## 2. 올바른 컨테이너 만들기
 
-현재 씬의 일반 `container` 오브젝트는 `Transform`이고, `Stage Button Container` 필드는 현재 프리팹 에셋 내부를 가리키므로 그대로 사용하면 안 됩니다.
+현재 씬은 `Stage Button Container`가 Canvas 아래의 `StageButtonContainer` RectTransform을 올바르게 가리키며, `GridLayoutGroup`도 연결되어 있습니다. 아래 절차는 컨테이너를 다시 만들거나 다른 씬에 같은 UI를 구성할 때 참고하세요.
 
 1. `Assets/05. Scenes/StageSelect.unity`를 엽니다.
 2. Hierarchy에서 `Canvas`를 선택합니다.
@@ -133,7 +129,7 @@ Stage Button Container에 프리팹이나 프리팹 자식을 넣은 것입니�
 
 ### StageAssembler가 GameManager가 없다고 출력함
 
-공용 매니저 설정이 누락됐거나 직접 `Stage.unity`부터 실행하면서 초기화 순서 문제가 발생한 것입니다. 우선 `Main.unity`부터 정상 흐름으로 테스트하세요. 직접 Stage 씬 실행도 보장하려면 코드에서 StageAssembler 조립 시점을 `Start()`로 옮기는 보완이 필요합니다.
+MasterManager 인스턴스가 씬에서 제거됐는지 확인하세요. StageAssembler 조립 시점은 `Start()`로 수정되어 직접 Stage 씬을 실행할 때의 Awake 순서 문제도 보완되었습니다.
 
 ## 완료 체크리스트
 

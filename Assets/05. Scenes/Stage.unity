@@ -237,5 +237,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::StageAssembler
   library: {fileID: 0}
   catalog: {fileID: 0}
-  finishPointPrefab: {fileID: 100100000, guid: b0d9df21b4a8d7b44a24112683fef5f5, type: 3}
+  finishPointPrefab: {fileID: 8822342630936091318, guid: b0d9df21b4a8d7b44a24112683fef5f5, type: 3}
   playerSpawnHeight: 2
