@@ -207,6 +207,15 @@ public class PlayerBall : MonoBehaviour
         }
     }
 
+    void OnCollisionExit(Collision collision)
+    {
+        if (collision.gameObject.CompareTag("Floor") || collision.gameObject.CompareTag("Pad"))
+        {
+            isNotJumping = false;
+            lastGroundedY = rigid.position.y;
+        }
+    }
+
     private void PlayerDead()
     {
         if (isDead) return;

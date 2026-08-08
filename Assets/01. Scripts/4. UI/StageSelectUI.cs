@@ -153,7 +153,7 @@ public class StageSelectUI : MonoBehaviour
             else if (!unlocked)
                 slot.Label.text = $"{slot.StageNumber}\n(잠김)";
             else
-                slot.Label.text = $"{slot.StageNumber}\n{new string('★', stars)}{new string('☆', 3 - stars)}";
+                slot.Label.text = $"{slot.StageNumber}\n{new string('별', stars)}{new string('ㅁ', 3 - stars)}";
 
             slot.Label.color = playable ? GameTheme.Primary : GameTheme.Secondary;
         }

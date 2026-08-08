@@ -106,7 +106,7 @@ public class GameManager : MonoBehaviour
 
     public bool IsStageClearable()
     {
-        return currentItem >= maxItem;
+        return true;
     }
 
     public void CompleteStage()
@@ -116,17 +116,7 @@ public class GameManager : MonoBehaviour
         int stars = StageProgression.CalculateStars(stageNumber, elapsedTime, currentStageStarTime);
         PlayerDataManager.Instance?.RegisterStageClear(stageNumber, stars, elapsedTime);
 
-        if (stageNumber >= StageProgression.TotalStages)
-        {
-            SceneManager.LoadScene("Clear");
-            return;
-        }
-
-        // 다음 스테이지의 StageDefinition이 아직 없다면 선택 화면으로 돌아갑니다.
-        if (!LoadStage(stageNumber + 1))
-        {
-            SceneManager.LoadScene("StageSelect");
-        }
+        SceneManager.LoadScene("Clear");
     }
 
     public void LoadNextStage()
