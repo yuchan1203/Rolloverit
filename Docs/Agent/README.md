@@ -1,0 +1,23 @@
+# 에이전트용 프로젝트 안내
+
+## 현재 기준
+
+- Unity: `6000.3.15f1`
+- 실제 플레이 씬: `Assets/05. Scenes/Stage.unity`
+- 스테이지 데이터: `Assets/Resources/StageData/StageCatalog.asset`
+- 런타임 조립: `StageAssembler` → `StageBuilder`
+- 선택 화면 자동 생성: `StageSelectUI`
+- 현재 카탈로그 등록 스테이지: 1, 2, 3
+- 현재 모듈 라이브러리 항목: 11개, 모두 프리팹 참조가 연결되어 있음
+
+## 작업 전 필수 확인
+
+1. `git status --short`로 사용자 씬/프리팹 편집을 확인한다.
+2. `Docs/Agent/code_review_2026-08-08.md`의 미해결 항목을 확인한다.
+3. `Docs/Archive/`의 경로·씬 구조·완료 상태를 현재 사실로 재사용하지 않는다.
+4. C# 검증은 프로젝트 Unity 버전의 배치 모드 또는 에디터 Console로 수행한다.
+5. 실제 UI/게임 동작은 Play Mode에서 화면, Console, 선택된 스테이지 번호까지 확인한다.
+
+## 사용자 문서
+
+Unity 에디터 수동 작업을 안내할 때는 `Docs/User/`를 기준으로 하고, 필요한 연결 대상·실패 증상·완료 체크리스트를 함께 갱신한다.
