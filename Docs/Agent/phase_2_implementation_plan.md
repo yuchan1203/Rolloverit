@@ -3,13 +3,14 @@
 ## 문서 상태
 
 - 작성일: 2026-08-08
-- 상태: 구현 전 승인 기획
+- 상태: 승인 기획. 코드는 2026-08-08 `7448636`에 반영됨. Play Mode 전체 인수는 미완. 현재 스냅샷은 `phase_3_status_report.md`를 본다.
+- 주의: 아래 §2 표는 기획 당시 기준이라 현재 코드와 다르다. 새 구현의 출발점으로 쓰지 않는다.
 - 대상 Unity: `6000.3.15f1`
 - 구현 기준 씬: `Main → StageSelect → Stage → Clear`
 - 구현 기준 데이터: `Assets/Resources/StageData/StageCatalog.asset`
 - 사용자 작업 안내: `Docs/User/phase_2_editor_guide.md`
 
-이 문서는 Phase 2를 구현할 에이전트가 따라야 할 실행 기준이다. `Docs/Archive/`의 과거 난이도별 씬 계획을 구현 기준으로 사용하지 않는다.
+이 문서는 Phase 2 당시의 승인 기획이다. 새 작업은 `phase_3_status_report.md`와 현재 코드·에셋을 기준으로 한다. `Docs/Archive/`의 과거 난이도별 씬 계획을 구현 기준으로 사용하지 않는다.
 
 ## 1. 확정된 제품 결정
 
@@ -460,6 +461,8 @@ Roll Over It > Phase 2 > Validate Phase 2 Setup
 8. 구현 후 `Docs/User/phase_2_editor_guide.md`의 메뉴명과 Inspector 필드를 실제 코드에 맞게 갱신한다.
 
 ## 14. 최종 인수 체크리스트
+
+코드와 씬은 들어가 있다. 아래 칸은 Play Mode로 확인한 뒤에만 체크한다. 현황은 `phase_3_status_report.md` §6.
 
 - [ ] 자동 저장 없이 저장 코드로 전체 상태를 복원할 수 있다.
 - [ ] 무효 코드가 현재 데이터를 손상시키지 않는다.

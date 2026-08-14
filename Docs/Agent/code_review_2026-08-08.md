@@ -6,7 +6,7 @@
 - 핵심 씬 4개와 공용/스테이지 프리팹, Resources 데이터, Build Settings
 - Unity `6000.3.15f1` 배치 모드 스크립트 컴파일 성공
 - 컴파일 오류와 C# 경고 없음
-- Edit Mode/Play Mode 테스트 어셈블리 없음
+- 별도 테스트 asmdef는 없음. 이후 `Phase2EditModeTests.cs` 메뉴 검증이 추가됨. Play Mode 테스트 어셈블리는 여전히 없음
 
 컴파일 성공은 확인됐지만 아래 런타임·구성 문제 때문에 현재 상태를 정상 동작 완료로 판정할 수 없다.
 

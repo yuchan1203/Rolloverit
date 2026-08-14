@@ -1,13 +1,18 @@
 # 문서 안내
 
-문서는 독자와 수명에 따라 세 구역으로 나눕니다.
+문서는 독자와 수명에 따라 나눕니다.
 
 - `User/`: Unity 에디터에서 사용자가 직접 따라 할 현재 작업 가이드
-- `Agent/`: 코드 구조, 리뷰 결과, 검증 범위 등 에이전트용 기술 문서
+- `Agent/`: 코드 구조, 현황 보고서, 리뷰, 작업 기록
 - `Archive/`: 이전 구조·완료된 마일스톤·현재 자산과 맞지 않는 과거 문서
 
-현재 스테이지 선택 화면을 설정하려면 `User/stage_select_ui_auto_generation.md`를 읽으세요.
+현재 전체 현황과 남은 작업은 `Agent/phase_3_status_report.md`를 읽으세요. 작업이 끝날 때마다 `Agent/work_log.md`에 한 항목을 추가합니다.
 
-Phase 2 구현 기준은 `Agent/phase_2_implementation_plan.md`, 구현 후 에디터 사용 방법은 `User/phase_2_editor_guide.md`에서 확인합니다. 두 문서는 현재 구현 전 기획/안내 상태입니다.
+현재 에디터 가이드:
+
+- `User/stage_select_ui_auto_generation.md`: 스테이지 선택 버튼 자동 생성
+- `User/phase_2_editor_guide.md`: 수동 저장, 보상, 상점, 도전과제, 포기 UI
+
+Phase 2 코드와 6개 씬은 구현되어 있습니다. 기획 당시 문서는 `Agent/phase_2_implementation_plan.md`에 남아 있으며, 상태 표는 구현 전 기준이라 현재 코드와 다를 수 있습니다.
 
 `Archive/` 문서는 삭제하지 않고 보존하지만, 현재 작업의 기준으로 사용하면 안 됩니다.
