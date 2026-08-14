@@ -57,7 +57,7 @@ Button의 On Click 목록은 비워두세요. 클릭 이벤트는 `StageSelectUI
 - Constraint: Fixed Column Count
 - Constraint Count: `5`
 
-50개까지 보여줄 계획이라면 Scroll View의 `Viewport/Content`를 컨테이너로 사용하고, Content에 `Grid Layout Group`과 `Content Size Fitter`를 설정하세요. 현재 3개만 확인할 때는 일반 컨테이너로 충분합니다.
+20개까지 버튼을 보여줄 계획이면 Scroll View의 `Viewport/Content`를 컨테이너로 사용하고, Content에 `Grid Layout Group`과 `Content Size Fitter`를 설정하세요. 현재 3개만 확인할 때는 일반 컨테이너로 충분합니다.
 
 ## 4. StageSelectUI Inspector 연결
 
@@ -91,7 +91,7 @@ Catalog를 비우면 코드가 `Resources/StageData/StageCatalog`를 자동으�
 3. 새 에셋을 `StageCatalog.asset`의 Definitions 배열에 추가합니다.
 4. Play Mode를 다시 시작합니다.
 
-`Hide Undefined Stages`를 끄면 1~50 버튼이 모두 보이지만, 정의가 없는 버튼은 `(준비 중)`으로 비활성화됩니다.
+`Hide Undefined Stages`를 끄면 1~20 버튼이 모두 보이지만, 정의가 없는 버튼은 `(준비 중)`으로 비활성화됩니다.
 
 ## 6. 검증 순서
 

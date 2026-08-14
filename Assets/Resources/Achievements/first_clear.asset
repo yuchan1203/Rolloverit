@@ -17,3 +17,4 @@ MonoBehaviour:
   description: "스테이지를 1개 이상 클리어"
   conditionType: 1
   requiredValue: 1
+  goldReward: 20

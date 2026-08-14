@@ -117,21 +117,9 @@ public class PlayerBall : MonoBehaviour
         moveInput = value.Get<Vector3>();
     }
 
-    // 모바일 가상 조이스틱(MobileJoystick)이 키보드 입력을 거치지 않고 바로 호출하는 공개 진입점.
-    public void SetMoveInput(Vector3 input)
-    {
-        moveInput = input;
-    }
-
     private void OnJump(InputValue value)
     {
         if (value.isPressed) TryPerformJump();
-    }
-
-    // 모바일 점프 버튼(MobileJumpButton)이 Input System 콜백을 거치지 않고 바로 호출하는 공개 진입점.
-    public void RequestJump()
-    {
-        TryPerformJump();
     }
 
     private void TryPerformJump()
@@ -184,7 +172,7 @@ public class PlayerBall : MonoBehaviour
             GameManager.Instance.StartTimer();
         }
 
-        // 뒤로 갈 수 없다는 게임의 핵심 규칙. 난이도와 관계없이 항상 적용됩니다.
+        // 뒤로 갈 수 없다는 게임의 핵심 규칙.
         if (v < 0)
         {
             v = 0;

@@ -189,6 +189,7 @@ Play Mode에서 Main → Shop으로 이동하면 새 카드가 자동으로 나�
 - `Description`: 달성 조건 설명
 - `Condition Type`: 판정할 조건 종류
 - `Required Value`: 목표 수치
+- `Gold Reward`: 처음 달성했을 때 지급하는 골드. 0이면 보상 없음
 - `Icon`: 카드 아이콘, 없어도 됨
 - `Sort Order`: 목록 표시 순서
 - `Hide Until Unlocked`: 비밀 도전과제일 때만 켬
@@ -199,11 +200,25 @@ Play Mode에서 Main → Shop으로 이동하면 새 카드가 자동으로 나�
 |---|---|---:|
 |TotalGoldAtLeast|지금까지 획득한 누적 골드가 목표 이상|골드 수|
 |AnyStageCleared|스테이지를 하나 이상 클리어|사용하지 않음|
-|AllStagesCleared|전체 50개 스테이지 클리어|사용하지 않음|
+|AllStagesCleared|전체 20개 스테이지 클리어|사용하지 않음. 코드가 `TotalStages`를 씀|
 |SkinCountAtLeast|보유 스킨 수가 목표 이상|스킨 수|
 |TotalStarsAtLeast|스테이지 최고 별 합계가 목표 이상|별 수|
 
-기본적으로 미달성 도전과제도 제목, 설명, 현재 진행도와 목표를 보여줍니다. 정말 숨겨야 하는 도전과제에만 `Hide Until Unlocked`를 켜세요.
+기본적으로 미달성 도전과제도 제목, 설명, 골드 보상, 현재 진행도와 목표를 보여줍니다. 정말 숨겨야 하는 도전과제에만 `Hide Until Unlocked`를 켜세요.
+
+달성 골드는 처음 해금될 때만 `보유 골드`와 `누적 획득 골드`에 더해집니다. 이미 달성한 도전과제를 다시 검사해도 지급되지 않습니다.
+
+현재 7개 도전과제의 골드 보상:
+
+|Achievement Id|골드|
+|---|---:|
+|first_clear|20|
+|gold_100|15|
+|gold_500|50|
+|gold_1000|100|
+|star_master|50|
+|skin_collector|25|
+|all_clear|200|
 
 `Achievement Id`는 중복하거나 출시 후 변경하지 않습니다.
 
@@ -234,6 +249,7 @@ Achievements 씬에서 카드가 들어가는 곳은 `AchievementCardContainer`�
 - Description Text
 - Progress Text
 - Status Text 또는 달성 표시
+- (선택) Gold Reward Text. 없으면 설명 아래에 `보상 NG`가 붙습니다
 
 전체/달성/미달성 필터 버튼은 카드 데이터를 다시 만들지 않고 현재 카드의 표시 여부만 갱신하도록 구성됩니다.
 
@@ -358,7 +374,7 @@ Shop과 Achievements 씬에는 직접 Play Mode를 시작할 수 있도록 `Mast
 - [ ] 새 SkinData가 Resources/Skins 아래에 있다.
 - [ ] 새 Skin Id가 고유하고 출시 후 바뀌지 않는다.
 - [ ] 새 AchievementData가 Resources/Achievements 아래에 있다.
-- [ ] 새 Achievement Id가 고유하고 목표값이 올바르다.
+- [ ] 새 Achievement Id가 고유하고 목표값·골드 보상이 올바르다.
 - [ ] Phase 2 검증 메뉴가 오류 없이 완료된다.
 - [ ] Play Mode에서 새 카드가 자동 생성된다.
 - [ ] 저장 코드를 생성하고 다시 불러와 새 콘텐츠 상태가 복원된다.

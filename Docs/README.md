@@ -6,7 +6,7 @@
 - `Agent/`: 코드 구조, 현황 보고서, 리뷰, 작업 기록
 - `Archive/`: 이전 구조·완료된 마일스톤·현재 자산과 맞지 않는 과거 문서
 
-현재 전체 현황과 남은 작업은 `Agent/phase_3_status_report.md`를 읽으세요. 작업이 끝날 때마다 `Agent/work_log.md`에 한 항목을 추가합니다.
+현재 전체 현황, 확정된 제품 결정, 남은 작업은 `Agent/phase_3_status_report.md`를 읽으세요. 작업이 끝날 때마다 `Agent/work_log.md`에 한 항목을 추가합니다.
 
 현재 에디터 가이드:
 

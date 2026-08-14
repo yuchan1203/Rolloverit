@@ -140,6 +140,15 @@ public class PlayerDataManager : MonoBehaviour
         CommitStageClear(stageNumber, stars, clearTime, 0, isFirstClear, 0);
     }
 
+    public void GrantGold(int amount)
+    {
+        int safeAmount = Mathf.Max(0, amount);
+        if (safeAmount == 0 || Data == null) return;
+
+        Data.gold += safeAmount;
+        Data.lifetimeGoldEarned += safeAmount;
+    }
+
     public int GetTotalStars()
     {
         int total = 0;

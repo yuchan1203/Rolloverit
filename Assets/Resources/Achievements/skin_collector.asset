@@ -17,3 +17,4 @@ MonoBehaviour:
   description: "\uBCF4\uC720 \uC2A4\uD0A8\uC774 3\uAC1C \uC774\uC0C1"
   conditionType: 3
   requiredValue: 3
+  goldReward: 25

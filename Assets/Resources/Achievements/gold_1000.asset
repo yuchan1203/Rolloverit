@@ -17,3 +17,4 @@ MonoBehaviour:
   description: "\uB204\uC801 \uACE8\uB4DC\uAC00 1000 \uC774\uC0C1"
   conditionType: 0
   requiredValue: 1000
+  goldReward: 100

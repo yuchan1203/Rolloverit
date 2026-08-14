@@ -50,7 +50,15 @@ public class AchievementPopupUI : MonoBehaviour
         if (popupRoot == null) return;
 
         if (titleText != null) titleText.text = achievement.title;
-        if (descriptionText != null) descriptionText.text = achievement.description;
+        if (descriptionText != null)
+        {
+            string body = achievement.description ?? string.Empty;
+            if (achievement.goldReward > 0)
+                body = string.IsNullOrEmpty(body)
+                    ? $"+{achievement.goldReward}G"
+                    : $"{body}  (+{achievement.goldReward}G)";
+            descriptionText.text = body;
+        }
         popupRoot.SetActive(true);
 
         if (hideRoutine != null) StopCoroutine(hideRoutine);

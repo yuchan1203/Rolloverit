@@ -19,9 +19,10 @@ public static class Phase2EditModeTests
             TestV2Migration();
             TestInvalidImportIsAtomic();
             TestLifetimeGoldAchievementProgress();
+            TestAchievementGoldGrant();
             TestStageInputBlock();
             TestCurrentContentIds();
-            Debug.Log("[Phase 2 Tests] 통과: 7개 Edit Mode 검증.");
+            Debug.Log("[Phase 2 Tests] 통과: 8개 Edit Mode 검증.");
         }
         finally
         {
@@ -61,10 +62,11 @@ public static class Phase2EditModeTests
         PlayerDataManager data = CreatePlayerDataManager();
         data.CommitStageClear(1, 3, 12f, 30, true, 10);
         StageClearResult repeat = data.CommitStageClear(1, 1, 20f, 10, false, 0);
+        int firstClearGold = SumGoldRewards(AchievementConditionType.AnyStageCleared);
 
         Require(data.GetStageStars(1) == 3, "재클리어가 최고 별 기록을 낮췄습니다.");
         Require(Mathf.Approximately(data.GetStageBestTime(1), 12f), "재클리어가 최고 기록을 높였습니다.");
-        Require(data.Data.gold == 40 && data.Data.lifetimeGoldEarned == 40, "재클리어 골드 트랜잭션이 올바르지 않습니다.");
+        Require(data.Data.gold == 40 + firstClearGold && data.Data.lifetimeGoldEarned == 40 + firstClearGold, "재클리어 골드 트랜잭션이 올바르지 않습니다.");
         Require(repeat.earnedStars == 1 && repeat.newBestStars == 3, "이번 결과와 최고 기록이 분리되지 않았습니다.");
         DestroySingleton(data);
     }
@@ -92,10 +94,11 @@ public static class Phase2EditModeTests
         SaveData before = data.Data;
         string invalidCode = Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(
             JsonUtility.ToJson(new SaveData { version = SaveData.CurrentVersion, gold = -1 })));
+        int firstClearGold = SumGoldRewards(AchievementConditionType.AnyStageCleared);
 
         Require(!data.ImportSaveCode(invalidCode), "음수 골드 저장 코드가 허용되었습니다.");
         Require(ReferenceEquals(before, data.Data), "실패한 불러오기가 현재 SaveData를 교체했습니다.");
-        Require(data.Data.gold == 25 && data.GetStageStars(1) == 2, "실패한 불러오기가 현재 진행을 손상시켰습니다.");
+        Require(data.Data.gold == 25 + firstClearGold && data.GetStageStars(1) == 2, "실패한 불러오기가 현재 진행을 손상시켰습니다.");
         DestroySingleton(data);
     }
 
@@ -112,6 +115,39 @@ public static class Phase2EditModeTests
         AchievementProgress progress = achievements.GetProgress(achievement);
         Require(progress.Current == 100 && progress.IsComplete, "도전과제 누적 골드가 보유 골드로 판정됩니다.");
         UnityEngine.Object.DestroyImmediate(achievement);
+        DestroySingleton(achievements);
+        DestroySingleton(data);
+    }
+
+    private static void TestAchievementGoldGrant()
+    {
+        PlayerDataManager data = CreatePlayerDataManager();
+        AchievementManager achievements = CreateAchievementManager();
+        data.Data.gold = 10;
+        data.Data.lifetimeGoldEarned = 10;
+
+        AchievementData first = ScriptableObject.CreateInstance<AchievementData>();
+        first.achievementId = "test_gold_threshold";
+        first.conditionType = AchievementConditionType.TotalGoldAtLeast;
+        first.requiredValue = 10;
+        first.goldReward = 20;
+
+        AchievementData second = ScriptableObject.CreateInstance<AchievementData>();
+        second.achievementId = "test_gold_cascade";
+        second.conditionType = AchievementConditionType.TotalGoldAtLeast;
+        second.requiredValue = 25;
+        second.goldReward = 5;
+
+        Require(achievements.UnlockEligibleAchievements(new[] { first, second }), "달성 가능한 도전과제 골드가 지급되지 않았습니다.");
+        Require(data.Data.unlockedAchievementIds.Contains("test_gold_threshold"), "첫 도전과제가 해금되지 않았습니다.");
+        Require(data.Data.unlockedAchievementIds.Contains("test_gold_cascade"), "골드 보상이 다음 도전과제를 연쇄 해금하지 않았습니다.");
+        Require(data.Data.gold == 35 && data.Data.lifetimeGoldEarned == 35, "도전과제 골드가 보유/누적 골드에 반영되지 않았습니다.");
+
+        Require(!achievements.UnlockEligibleAchievements(new[] { first, second }), "이미 해금된 도전과제가 골드를 다시 지급했습니다.");
+        Require(data.Data.gold == 35 && data.Data.lifetimeGoldEarned == 35, "재지급 방지 뒤 골드가 변했습니다.");
+
+        UnityEngine.Object.DestroyImmediate(first);
+        UnityEngine.Object.DestroyImmediate(second);
         DestroySingleton(achievements);
         DestroySingleton(data);
     }
@@ -138,13 +174,27 @@ public static class Phase2EditModeTests
 
         var achievementIds = new HashSet<string>(StringComparer.Ordinal);
         foreach (AchievementData achievement in Resources.LoadAll<AchievementData>("Achievements"))
+        {
             Require(achievement != null && !string.IsNullOrWhiteSpace(achievement.achievementId) && achievementIds.Add(achievement.achievementId), "현재 AchievementData ID가 비어 있거나 중복되었습니다.");
+            Require(achievement.goldReward >= 0, $"도전과제 골드 보상이 음수입니다: {achievement.achievementId}");
+        }
 
         StageCatalog catalog = Resources.Load<StageCatalog>("StageData/StageCatalog");
         Require(catalog != null, "StageCatalog을 불러올 수 없습니다.");
         var stageNumbers = new HashSet<int>();
         foreach (StageDefinition definition in catalog.definitions)
             Require(definition != null && StageProgression.IsValidStage(definition.stageNumber) && stageNumbers.Add(definition.stageNumber), "현재 StageCatalog에 비어 있거나 중복된 정의가 있습니다.");
+    }
+
+    private static int SumGoldRewards(AchievementConditionType conditionType)
+    {
+        int total = 0;
+        foreach (AchievementData achievement in Resources.LoadAll<AchievementData>("Achievements"))
+        {
+            if (achievement != null && achievement.conditionType == conditionType)
+                total += Mathf.Max(0, achievement.goldReward);
+        }
+        return total;
     }
 
     private static PlayerDataManager CreatePlayerDataManager()

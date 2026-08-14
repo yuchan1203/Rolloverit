@@ -49,22 +49,36 @@ public class AchievementManager : MonoBehaviour
     {
         if (PlayerDataManager.Instance == null || PlayerDataManager.Instance.Data == null) return;
 
-        bool changed = false;
-        AchievementData[] all = Resources.LoadAll<AchievementData>("Achievements");
-        foreach (AchievementData achievement in all)
-        {
-            if (achievement == null || string.IsNullOrWhiteSpace(achievement.achievementId)) continue;
-            if (PlayerDataManager.Instance.Data.unlockedAchievementIds.Contains(achievement.achievementId)) continue;
+        bool changed = UnlockEligibleAchievements(Resources.LoadAll<AchievementData>("Achievements"));
+        if (changed && notifyDataChanged) PlayerDataManager.Instance.NotifyDataChanged();
+    }
 
-            if (IsConditionMet(achievement))
+    public bool UnlockEligibleAchievements(AchievementData[] all)
+    {
+        if (PlayerDataManager.Instance == null || PlayerDataManager.Instance.Data == null || all == null)
+            return false;
+
+        bool changed = false;
+        bool unlockedThisPass;
+        int safety = all.Length + 1;
+        do
+        {
+            unlockedThisPass = false;
+            foreach (AchievementData achievement in all)
             {
+                if (achievement == null || string.IsNullOrWhiteSpace(achievement.achievementId)) continue;
+                if (PlayerDataManager.Instance.Data.unlockedAchievementIds.Contains(achievement.achievementId)) continue;
+                if (!IsConditionMet(achievement)) continue;
+
                 PlayerDataManager.Instance.Data.unlockedAchievementIds.Add(achievement.achievementId);
+                PlayerDataManager.Instance.GrantGold(achievement.goldReward);
                 OnAchievementUnlocked?.Invoke(achievement);
                 changed = true;
+                unlockedThisPass = true;
             }
-        }
+        } while (unlockedThisPass && --safety > 0);
 
-        if (changed && notifyDataChanged) PlayerDataManager.Instance.NotifyDataChanged();
+        return changed;
     }
 
     public bool IsConditionMet(AchievementData achievement)

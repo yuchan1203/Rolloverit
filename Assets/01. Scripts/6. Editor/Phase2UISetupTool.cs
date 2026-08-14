@@ -178,7 +178,8 @@ public static class Phase2UISetupTool
         TMP_Text description = CreateText(root.transform, "Description Text", "설명", 17, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(130f, -78f), new Vector2(390f, 55f));
         TMP_Text progress = CreateText(root.transform, "Progress Text", "0 / 1", 18, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-110f, 18f), new Vector2(190f, 30f));
         TMP_Text status = CreateText(root.transform, "Status Text", "미달성", 19, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-110f, -30f), new Vector2(190f, 30f));
-        card.Configure(icon, title, description, progress, status);
+        TMP_Text goldReward = CreateText(root.transform, "Gold Reward Text", "보상 0G", 16, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-110f, -58f), new Vector2(190f, 24f));
+        card.Configure(icon, title, description, progress, status, goldReward);
 
         PrefabUtility.SaveAsPrefabAsset(root, AchievementCardPath);
         UnityEngine.Object.DestroyImmediate(root);
@@ -717,6 +718,7 @@ public static class Phase2UISetupTool
             if (achievement == null || string.IsNullOrWhiteSpace(achievement.achievementId) || !achievementIds.Add(achievement.achievementId))
                 error($"Assets/Resources/Achievements: achievementId가 비어 있거나 중복되었습니다 ({(achievement != null ? achievement.name : "null")}).");
             else if (achievement.requiredValue < 0) error($"Assets/Resources/Achievements/{achievement.name}.asset: requiredValue는 0 이상이어야 합니다.");
+            else if (achievement.goldReward < 0) error($"Assets/Resources/Achievements/{achievement.name}.asset: goldReward는 0 이상이어야 합니다.");
         }
 
         StageCatalog catalog = Resources.Load<StageCatalog>("StageData/StageCatalog");
@@ -738,7 +740,8 @@ public static class Phase2UISetupTool
                 else if (definition.baseGoldReward < 0 || definition.firstClearBonus < 0)
                     error($"Assets/Resources/StageData/{definition.name}.asset: 보상은 음수일 수 없습니다.");
             }
-            if (catalog.definitions.Length < 50) warning("StageCatalog에 50개보다 적은 정의가 있습니다. Phase 2 범위상 4~50 제작은 제외되어 현재는 경고입니다.");
+            if (catalog.definitions.Length < StageProgression.TotalStages)
+                warning($"StageCatalog에 {StageProgression.TotalStages}개보다 적은 정의가 있습니다. 4~{StageProgression.TotalStages} 제작은 이후 맵 작업입니다.");
         }
     }
 

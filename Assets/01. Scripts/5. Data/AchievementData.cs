@@ -17,6 +17,7 @@ public class AchievementData : ScriptableObject
     [TextArea] public string description;
     public AchievementConditionType conditionType;
     public int requiredValue;
+    public int goldReward;
     public Sprite icon;
     public int sortOrder;
     public bool hideUntilUnlocked;

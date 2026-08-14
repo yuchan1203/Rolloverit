@@ -1,6 +1,6 @@
 public static class StageProgression
 {
-    public const int TotalStages = 50;
+    public const int TotalStages = 20;
     public const int StagesPerTimeTier = 10;
     public const float SecondsPerTimeTier = 10f;
 

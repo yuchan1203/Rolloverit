@@ -35,3 +35,10 @@
 - 한 일: 문서 구조·남은 작업·레거시 후보를 조사해 `phase_3_status_report.md`를 작성. 작업 기록 규칙을 추가하고 인덱스 상태 문구를 맞춤.
 - 결과: 조사 문서. 출시 목표·스테이지 수·플랫폼은 사용자 답 대기.
 - 관련: 이 커밋
+
+## 2026-08-14 — 제품 결정 반영 (Unity Play, 20스테이지, 레거시 삭제)
+
+- 범위: Player Settings, 스테이지 상한, 도전과제 골드, Main/StageSelect 씬, 모바일·난이도 스크립트, 미사용 MegaCity/사운드 팩, User/Agent 문서
+- 한 일: 게임 이름 `Roll Over It 2`, 회사 `BluePixelCompany`. `TotalStages` 20. 도전과제 최초 해금 골드. 모바일 조작·난이도 5단계 UI 삭제. `vFolders` 유지, CasualGameSounds와 MegaCity 미사용 카테고리/샘플 씬 삭제. 열쇠/문·물기둥·특수 발판은 유지.
+- 결과: 코드·에셋 반영. Unity Play Mode는 사용자가 확인. 카탈로그는 여전히 1~3이며 4~20은 맵 작업.
+- 관련: 이 커밋
