@@ -19,3 +19,5 @@ MonoBehaviour:
   - 9
   threeStarTimeOverride: 0
   jumpBudgetSlack: 2
+  baseGoldReward: 10
+  firstClearBonus: 10

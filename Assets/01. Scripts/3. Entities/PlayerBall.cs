@@ -89,10 +89,20 @@ public class PlayerBall : MonoBehaviour
 
     void Update()
     {
+        UpdateVisuals();
+        // 상승/하강 모듈은 절대 높이가 스테이지마다 달라지므로, 마지막으로 밟은 바닥 기준 상대 낙하 거리로 판정함.
+        // 렌더러/머티리얼이 없어도 낙사 규칙은 유지되어야 한다.
+        if (rigid.position.y < lastGroundedY - 10f)
+        {
+            PlayerDead();
+        }
+    }
+
+    private void UpdateVisuals()
+    {
         if (targetMaterial == null) return;
 
         float targetAlpha = isSpecialState ? specialAlpha : normalAlpha;
-
         Color targetEmission = jumpBoost ? (Color.white * 2.0f) : (isSpecialState ? specialEmission : normalEmission);
 
         currentAlpha = Mathf.Lerp(currentAlpha, targetAlpha, Time.deltaTime * fadeSpeed);
@@ -104,11 +114,6 @@ public class PlayerBall : MonoBehaviour
         {
             currentEmission = Color.Lerp(currentEmission, targetEmission, Time.deltaTime * fadeSpeed);
             targetMaterial.SetColor("_EmissionColor", currentEmission);
-        }
-        // 상승/하강 모듈은 절대 높이가 스테이지마다 달라지므로, 마지막으로 밟은 바닥 기준 상대 낙하 거리로 판정함.
-        if (rigid.position.y < lastGroundedY - 10f)
-        {
-            PlayerDead();
         }
     }
 

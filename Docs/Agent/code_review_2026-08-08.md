@@ -42,9 +42,9 @@ Stage 1 버튼 클릭과 Stage 1 로드도 사용자가 Play Mode에서 확인�
 
 조립 시작을 `Start()`로 옮겨 모든 씬 오브젝트의 `Awake()`가 끝난 뒤 실행되도록 수정했다.
 
-### P2 — 렌더러가 없으면 낙사 판정도 중단됨
+### P2 — 렌더러가 없으면 낙사 판정도 중단됨 — 수정 완료
 
-`PlayerBall.Update()`는 `targetMaterial == null`이면 즉시 반환한다. 그 아래에 있는 상대 높이 낙사 판정까지 실행되지 않으므로 Renderer 연결 실패가 게임 규칙까지 비활성화한다. 시각 효과 갱신과 낙사 판정을 분리해야 한다.
+`PlayerBall.Update()`가 `targetMaterial == null`이면 즉시 반환하던 문제를 분리했다. 시각 효과는 `UpdateVisuals()`에서만 처리하고, 상대 높이 낙사 판정은 렌더러 연결과 무관하게 매 프레임 실행된다.
 
 ### P2 — StageBuilder 실패 시 부분 생성 오브젝트가 남음
 

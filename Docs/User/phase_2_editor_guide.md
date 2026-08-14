@@ -6,6 +6,10 @@
 
 Phase 2의 코드·기본 UI 에셋·6개 씬은 구현되어 있습니다. UI 디자인을 바꾸기 전에는 아래 검증 메뉴를 실행해 연결 상태를 확인하세요.
 
+한글 Phase 2 텍스트는 `BMJUA_ttf SDF 2`를 TMP Fallback으로 사용합니다. 새로 만든 버튼 글자가 네모로 보이면 `Assets/24. TextMesh Pro/Resources/TMP Settings.asset`의 Fallback Font Assets에 이 폰트가 있는지 확인하세요.
+
+Main의 상점/도전과제 버튼은 우상단에 있습니다. 우하단의 `스테이지 선택` 버튼을 가리지 않아야 합니다.
+
 기준 Unity 버전은 `6000.3.15f1`입니다.
 
 ## 1. Phase 2에서 완성될 화면 흐름
@@ -272,6 +276,8 @@ StageExitCanvas
 
 이 화면에서 표시하는 별은 이번 클리어 결과입니다. StageSelect 버튼에 저장되는 별은 지금까지 받은 최고 별입니다.
 
+이전 `RestartButton`(다시하기)은 클릭 대상이 비어 있어 동작하지 않으므로 비활성화되어 있습니다. Clear에서 StageSelect로 돌아가려면 `StageSelectButton`만 사용하세요.
+
 예를 들어 이전에 3성을 받고 이번에 1성을 받으면:
 
 - Clear 화면: 1성
@@ -351,6 +357,15 @@ Shop과 Achievements 씬에는 직접 Play Mode를 시작할 수 있도록 `Mast
 
 - `StageExitUI`가 비활성화/씬 전환 시 `Time.timeScale = 1`로 복구하는지 확인
 - Console 예외 확인
+
+### 스테이지 선택 버튼이 눌리지 않음
+
+- 상점/도전과제 버튼이 우하단 Stage Select 위를 가리고 있지 않은지 확인합니다. 올바른 위치는 우상단입니다.
+- Phase 2 한글 버튼 글자가 비어 있으면 TMP Settings Fallback에 `BMJUA_ttf SDF 2`가 있는지 확인합니다.
+
+### Clear에서 다시하기를 눌러도 아무 일도 없음
+
+- 예전 `RestartButton`은 연결이 끊겨 비활성화되어 있습니다. `스테이지 선택` 버튼을 사용하세요.
 
 ## 15. 콘텐츠 추가 후 체크리스트
 

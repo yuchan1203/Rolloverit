@@ -306,7 +306,8 @@ public static class Phase2UISetupTool
         if (mainMenu != null && FindTransform(scene, "Phase2Navigation") == null)
         {
             GameObject navigation = CreateUiObject("Phase2Navigation", canvas.transform);
-            SetRect(navigation.GetComponent<RectTransform>(), new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-220f, 125f), new Vector2(260f, 130f));
+            // 기존 Stage Select 버튼이 우하단에 있으므로 상점/도전과제는 우상단에 둔다.
+            SetRect(navigation.GetComponent<RectTransform>(), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-150f, -90f), new Vector2(260f, 130f));
             Button shop = CreateButton(navigation.transform, "ShopButton", "상점", new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -30f), new Vector2(220f, 45f));
             Button achievements = CreateButton(navigation.transform, "AchievementsButton", "도전과제", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 30f), new Vector2(220f, 45f));
             mainMenu.ConfigurePhase2Buttons(shop, achievements);
@@ -335,6 +336,8 @@ public static class Phase2UISetupTool
         foreach (ClearSceneUI old in FindAllInScene<ClearSceneUI>(scene)) UnityEngine.Object.DestroyImmediate(old);
         Transform existing = FindTransform(scene, "Phase2ClearResult");
         if (existing != null) UnityEngine.Object.DestroyImmediate(existing.gameObject);
+        Transform restartButton = FindTransform(scene, "RestartButton");
+        if (restartButton != null) restartButton.gameObject.SetActive(false);
 
         GameObject root = CreateUiObject("Phase2ClearResult", canvas.transform);
         root.AddComponent<Image>().color = new Color(GameTheme.Background.r, GameTheme.Background.g, GameTheme.Background.b, 0.95f);
@@ -586,7 +589,7 @@ public static class Phase2UISetupTool
     {
         GameObject root = CreateUiObject(name, parent);
         TextMeshProUGUI text = root.AddComponent<TextMeshProUGUI>();
-        text.font = TMP_Settings.defaultFontAsset;
+        text.font = ResolveUiFont();
         text.text = value;
         text.fontSize = fontSize;
         text.color = GameTheme.Primary;
@@ -594,6 +597,13 @@ public static class Phase2UISetupTool
         text.textWrappingMode = TextWrappingModes.Normal;
         SetRect(text.rectTransform, anchorMin, anchorMax, position, size);
         return text;
+    }
+
+    private static TMP_FontAsset ResolveUiFont()
+    {
+        const string KoreanFontPath = "Assets/24. TextMesh Pro/Fonts/BMJUA_ttf SDF 2.asset";
+        TMP_FontAsset koreanFont = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(KoreanFontPath);
+        return koreanFont != null ? koreanFont : TMP_Settings.defaultFontAsset;
     }
 
     private static GameObject CreateUiObject(string name, Transform parent)
