@@ -5,9 +5,18 @@ This file is for coding agents, not for the player or level designer.
 Before changing gameplay, scenes, prefabs, or stage data, read:
 
 1. `Docs/Agent/README.md`
-2. `Docs/Agent/code_review_2026-08-08.md`
-3. The relevant current guide under `Docs/User/`
+2. `Docs/Agent/phase_3_status_report.md`
+3. `Docs/Agent/code_review_2026-08-08.md`
+4. The relevant current guide under `Docs/User/`
 
 Treat `Docs/Archive/` as historical evidence only. Do not implement from an archived plan without reconciling it with the current code and assets.
 
 Preserve uncommitted Unity scene and prefab edits. Validate C# through Unity `6000.3.15f1`; a generic `dotnet build` is not authoritative for this project.
+
+## Work log
+
+When a task that changes the project is finished, append one entry to `Docs/Agent/work_log.md` in the same change set. Do not rewrite older entries. Follow the template at the top of that file.
+
+If User-facing editor steps changed, update `Docs/User/` in the same change set.
+
+If the overall snapshot of remaining work changed, update `Docs/Agent/phase_3_status_report.md` or add a later phase report rather than silently contradicting it.

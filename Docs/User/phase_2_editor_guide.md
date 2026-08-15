@@ -82,6 +82,21 @@ Roll Over It > Phase 2 > Run Phase 2 Edit Mode Tests
 
 Shop 또는 Achievements 버튼을 눌렀을 때 씬을 찾을 수 없다는 오류가 나오면 이 목록을 확인하세요.
 
+## 3.1 씬 이동 버튼
+
+메뉴 씬의 이동 버튼은 `SceneButtonController` 하나에 모읍니다. 쓸 버튼만 Inspector에 연결하고, 필요 없는 칸은 비워 둡니다.
+
+|필드|이동 씬|
+|---|---|
+|플레이|StageSelect|
+|상점|Shop|
+|도전과제|Achievements|
+|돌아가기|Main|
+
+현재 Main은 플레이/상점/도전과제를 연결하고, StageSelect는 상점/도전과제/돌아가기를 연결합니다. Shop과 Achievements의 `Main Button`은 아직 각 화면 UI의 UnityEvent입니다.
+
+포기 확인(`StageExitUI`)과 Clear 결과(`ClearSceneUI`)는 이 컴포넌트를 쓰지 않습니다.
+
 ## 4. 저장하고 불러오는 방법
 
 저장 데이터는 게임 실행 중 메모리에만 있습니다. 자동 저장은 하지 않습니다.

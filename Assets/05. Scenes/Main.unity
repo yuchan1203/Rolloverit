@@ -1503,7 +1503,7 @@ GameObject:
   - component: {fileID: 521314453}
   - component: {fileID: 521314452}
   m_Layer: 0
-  m_Name: MainMenuController
+  m_Name: SceneButtonController
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1520,10 +1520,11 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9bc3dc20ab440c84a90431fe6fb7d98c, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MainMenuController
+  m_EditorClassIdentifier: Assembly-CSharp::SceneButtonController
   playButton: {fileID: 1763281533}
   shopButton: {fileID: 250009715}
   achievementsButton: {fileID: 1515577185}
+  backButton: {fileID: 0}
 --- !u!4 &521314453
 Transform:
   m_ObjectHideFlags: 0

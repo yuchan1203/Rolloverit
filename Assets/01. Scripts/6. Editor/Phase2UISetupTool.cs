@@ -302,17 +302,23 @@ public static class Phase2UISetupTool
             confirmPanel.SetActive(false);
         }
 
-        MainMenuController mainMenu = FindInScene<MainMenuController>(scene);
-        if (mainMenu != null && FindTransform(scene, "Phase2Navigation") == null)
+        SceneButtonController sceneButtons = FindInScene<SceneButtonController>(scene);
+        if (sceneButtons == null) return;
+
+        Button play = FindButton(scene, "Stage Select Button", "PlayButton", "StageSelectButton");
+        Button shop = FindButton(scene, "ShopButton");
+        Button achievements = FindButton(scene, "AchievementsButton");
+        Button back = FindButton(scene, "BackButton", "MainMenuButton");
+
+        if (FindTransform(scene, "Phase2Navigation") == null)
         {
             GameObject navigation = CreateUiObject("Phase2Navigation", canvas.transform);
             SetRect(navigation.GetComponent<RectTransform>(), new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-220f, 125f), new Vector2(260f, 130f));
-            Button shop = CreateButton(navigation.transform, "ShopButton", "상점", new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -30f), new Vector2(220f, 45f));
-            Button achievements = CreateButton(navigation.transform, "AchievementsButton", "도전과제", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 30f), new Vector2(220f, 45f));
-            Button mainMenu = CreateButton(navigation.transform, "MainMenuButton", "메인 메뉴", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 30f), new Vector2(220f, 45f));
-
-            mainMenu.ConfigureButtons(play, shop, achievements, mainMenu);
+            shop = CreateButton(navigation.transform, "ShopButton", "상점", new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -30f), new Vector2(220f, 45f));
+            achievements = CreateButton(navigation.transform, "AchievementsButton", "도전과제", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 30f), new Vector2(220f, 45f));
         }
+
+        AssignSceneButtonsIfEmpty(sceneButtons, play, shop, achievements, back);
     }
 
     private static void ConfigureStageScene(Scene scene)
@@ -642,6 +648,42 @@ public static class Phase2UISetupTool
             }
         }
         return null;
+    }
+
+    private static Button FindButton(Scene scene, params string[] objectNames)
+    {
+        foreach (string objectName in objectNames)
+        {
+            Transform transform = FindTransform(scene, objectName);
+            if (transform == null) continue;
+            Button button = transform.GetComponent<Button>();
+            if (button != null) return button;
+        }
+
+        return null;
+    }
+
+    private static void AssignSceneButtonsIfEmpty(
+        SceneButtonController controller,
+        Button play,
+        Button shop,
+        Button achievements,
+        Button back)
+    {
+        SerializedObject serialized = new SerializedObject(controller);
+        AssignButtonIfEmpty(serialized, "playButton", play);
+        AssignButtonIfEmpty(serialized, "shopButton", shop);
+        AssignButtonIfEmpty(serialized, "achievementsButton", achievements);
+        AssignButtonIfEmpty(serialized, "backButton", back);
+        serialized.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    private static void AssignButtonIfEmpty(SerializedObject serialized, string propertyName, Button button)
+    {
+        if (button == null) return;
+        SerializedProperty property = serialized.FindProperty(propertyName);
+        if (property == null || property.objectReferenceValue != null) return;
+        property.objectReferenceValue = button;
     }
 
     private static T FindInScene<T>(Scene scene) where T : Component
