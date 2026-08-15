@@ -61,6 +61,9 @@ MonoBehaviour:
     - 221ab720a4beed24b9aa74c816d26f9b
     - 9da2999d7dc2442080841888a81241c0
     - b60cf2e9d728b8844af94cdba7ef0199
+    - 95dbddff7f1fb7d46b66c9db0cfebe55
+    - df388e88965a3e04fa4bbd4e190ee2e2
+    - 3c130316f1381054a9320df368f789c1
     values:
     - iconNameOrGuid: cs Script Icon
       colorIndex: 4
@@ -246,8 +249,20 @@ MonoBehaviour:
       colorIndex: 4
       isIconRecursive: 0
       isColorRecursive: 1
+    - iconNameOrGuid: Prefab Icon
+      colorIndex: 6
+      isIconRecursive: 1
+      isColorRecursive: 0
+    - iconNameOrGuid: Prefab Icon
+      colorIndex: 6
+      isIconRecursive: 0
+      isColorRecursive: 0
     - iconNameOrGuid: 
       colorIndex: 6
+      isIconRecursive: 0
+      isColorRecursive: 0
+    - iconNameOrGuid: 
+      colorIndex: 8
       isIconRecursive: 0
       isColorRecursive: 0
   bookmarks:

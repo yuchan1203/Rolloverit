@@ -23,12 +23,23 @@ public class SceneButtonController : MonoBehaviour
     [FormerlySerializedAs("mainMenuButton")]
     [SerializeField] private Button backButton;
 
+    [Tooltip("저장/로드 팝업을 표시하거나 숨깁니다.")]
+    [FormerlySerializedAs("saveLoadButton")]
+    [SerializeField] private Button saveLoadButton;
+
     private void Start()
     {
         Bind(playButton, GameSceneNames.StageSelect);
         Bind(shopButton, GameSceneNames.Shop);
         Bind(achievementsButton, GameSceneNames.Achievements);
         Bind(backButton, GameSceneNames.Main);
+        Toggle(saveLoadButton);
+    }
+
+    private void Toggle(Button button)
+    {
+        if (button == null) return;
+        button.gameObject.SetActive(SaveCodeUI.Instance != null && SaveCodeUI.Instance.IsLoadConfirmPanelActive);
     }
 
     private static void Bind(Button button, string sceneName)

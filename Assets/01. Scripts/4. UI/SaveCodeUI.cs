@@ -8,6 +8,20 @@ public class SaveCodeUI : MonoBehaviour
     [SerializeField] private GameObject loadConfirmPanel;
     [SerializeField] private TMP_Text feedbackText;
 
+    public bool IsLoadConfirmPanelActive => loadConfirmPanel != null && loadConfirmPanel.activeSelf;
+    public static SaveCodeUI Instance { get; private set; }
+
+    private void Awake()
+    {
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+
+        Instance = this;
+    }
+
     private void Start()
     {
         if (saveCodeOutputInput != null) saveCodeOutputInput.readOnly = true;
