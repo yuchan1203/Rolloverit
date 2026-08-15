@@ -309,7 +309,9 @@ public static class Phase2UISetupTool
             SetRect(navigation.GetComponent<RectTransform>(), new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-220f, 125f), new Vector2(260f, 130f));
             Button shop = CreateButton(navigation.transform, "ShopButton", "상점", new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -30f), new Vector2(220f, 45f));
             Button achievements = CreateButton(navigation.transform, "AchievementsButton", "도전과제", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 30f), new Vector2(220f, 45f));
-            mainMenu.ConfigurePhase2Buttons(shop, achievements);
+            Button mainMenu = CreateButton(navigation.transform, "MainMenuButton", "메인 메뉴", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 30f), new Vector2(220f, 45f));
+
+            mainMenu.ConfigureButtons(play, shop, achievements, mainMenu);
         }
     }
 
@@ -586,7 +588,8 @@ public static class Phase2UISetupTool
     {
         GameObject root = CreateUiObject(name, parent);
         TextMeshProUGUI text = root.AddComponent<TextMeshProUGUI>();
-        text.font = TMP_Settings.defaultFontAsset;
+        text.font = KoreanTmpFontPolicyTool.RequiredFont;
+        text.fontSharedMaterial = text.font.material;
         text.text = value;
         text.fontSize = fontSize;
         text.color = GameTheme.Primary;

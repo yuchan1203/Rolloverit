@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2d3e0567290e49ca917dc209c35cb116, type: 3}
   m_Name: UP_A
   m_EditorClassIdentifier: Assembly-CSharp::StageModuleData
-  moduleId: 11
+  moduleId: 101
   displayName: UP
   category: 2
   difficultyRating: 3

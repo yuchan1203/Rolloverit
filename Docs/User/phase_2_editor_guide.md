@@ -8,6 +8,17 @@ Phase 2의 코드·기본 UI 에셋·6개 씬은 구현되어 있습니다. UI �
 
 기준 Unity 버전은 `6000.3.15f1`입니다.
 
+## TMP 한글 폰트 규칙
+
+모든 TextMeshPro UI 텍스트에는 `BMJUA_ttf SDF 2`를 사용합니다. `LiberationSans SDF`는 한글 글리프를 포함하지 않으므로 사용하지 않습니다. 기존 UI를 일괄 전환하거나 작업 후 확인할 때는 Unity 상단 메뉴를 사용하세요.
+
+```text
+Roll Over It > Typography > Apply BMJUA_ttf SDF 2 To All TMP Text
+Roll Over It > Typography > Validate BMJUA_ttf SDF 2 Usage
+```
+
+새 TMP 텍스트를 생성하는 도구도 기본적으로 `BMJUA_ttf SDF 2`를 지정합니다.
+
 ## 1. Phase 2에서 완성될 화면 흐름
 
 - Main에서 스테이지 선택, 상점, 도전과제 화면으로 이동합니다.

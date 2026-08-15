@@ -60,6 +60,7 @@ MonoBehaviour:
     - 70e4fbfaf6eabff4fa72522f404f84bf
     - 221ab720a4beed24b9aa74c816d26f9b
     - 9da2999d7dc2442080841888a81241c0
+    - b60cf2e9d728b8844af94cdba7ef0199
     values:
     - iconNameOrGuid: cs Script Icon
       colorIndex: 4
@@ -245,6 +246,10 @@ MonoBehaviour:
       colorIndex: 4
       isIconRecursive: 0
       isColorRecursive: 1
+    - iconNameOrGuid: 
+      colorIndex: 6
+      isIconRecursive: 0
+      isColorRecursive: 0
   bookmarks:
   - guid: 6ecfbab85bb7cf34a910620cd69f82e7
   - guid: 372f7453f53f1a740930920b28646b22

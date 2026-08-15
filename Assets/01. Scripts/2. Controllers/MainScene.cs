@@ -5,31 +5,25 @@ using UnityEngine.UI;
 
 public class MainMenuController : MonoBehaviour
 {
-    [Header("구 난이도 버튼 (새 구조에서는 자동으로 숨김)")]
-    [SerializeField] private Button practiceButton;
-    [SerializeField] private Button easyButton;
-    [SerializeField] private Button normalButton;
-    [SerializeField] private Button hardButton;
-    [SerializeField] private Button hardcoreButton;
-
+    
     [FormerlySerializedAs("stageSelectButton")]
     [Header("스테이지 선택")]
     [SerializeField] private Button playButton;
-
-    [Header("Phase 2 화면")]
     [SerializeField] private Button shopButton;
     [SerializeField] private Button achievementsButton;
+    [SerializeField] private Button mainMenuButton;
 
-    public void ConfigurePhase2Buttons(Button shop, Button achievements)
+    public void ConfigureButtons(Button play, Button shop, Button achievements, Button mainMenu)
     {
+        playButton = play;
         shopButton = shop;
         achievementsButton = achievements;
+        mainMenuButton = mainMenu;
     }
 
     private void Start()
     {
-        HideLegacyDifficultyButtons();
-
+        
         if (playButton != null)
         {
             playButton.onClick.RemoveAllListeners();
@@ -38,19 +32,7 @@ public class MainMenuController : MonoBehaviour
 
         BindButton(shopButton, OpenShop);
         BindButton(achievementsButton, OpenAchievements);
-    }
-
-    private void HideLegacyDifficultyButtons()
-    {
-        Button[] legacyButtons =
-        {
-            practiceButton, easyButton, normalButton, hardButton, hardcoreButton
-        };
-
-        foreach (Button button in legacyButtons)
-        {
-            if (button != null) button.gameObject.SetActive(false);
-        }
+        BindButton(mainMenuButton, OpenMainMenu);
     }
 
     private void OpenStageSelect()
@@ -69,6 +51,11 @@ public class MainMenuController : MonoBehaviour
     {
         AudioManager.Instance?.PlayClickSound();
         SceneManager.LoadScene(GameSceneNames.Achievements);
+    }
+    private void OpenMainMenu()
+    {
+        AudioManager.Instance?.PlayClickSound();
+        SceneManager.LoadScene(GameSceneNames.Main);
     }
 
     private static void BindButton(Button button, UnityEngine.Events.UnityAction action)

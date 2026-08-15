@@ -18,6 +18,13 @@
 4. C# 검증은 프로젝트 Unity 버전의 배치 모드 또는 에디터 Console로 수행한다.
 5. 실제 UI/게임 동작은 Play Mode에서 화면, Console, 선택된 스테이지 번호까지 확인한다.
 
+## TMP 한글 폰트 규칙
+
+- 프로젝트의 모든 TextMeshPro UI 텍스트는 `Assets/24. TextMesh Pro/Fonts/BMJUA_ttf SDF 2.asset`를 사용한다.
+- `LiberationSans SDF`는 한글을 지원하지 않으므로 새 UI, 프리팹, 씬에 사용하거나 기본 폰트로 설정하지 않는다.
+- `BMJUA_ttf SDF 2`의 문자 테이블에는 기본 공백 `U+0020`이 포함되어야 한다. 공백 누락 시 `Placeholder` 등의 한글 문장에서 TMP missing character 경고가 발생한다.
+- UI를 생성하거나 폰트를 수정한 뒤 Unity 메뉴 `Roll Over It > Typography > Validate BMJUA_ttf SDF 2 Usage`로 확인한다. 일괄 전환은 같은 메뉴의 `Apply BMJUA_ttf SDF 2 To All TMP Text`를 사용한다.
+
 ## 현재 구현 기획
 
 - `phase_2_implementation_plan.md`: 수동 저장/로드, 스테이지 포기와 복귀, 상점, 도전과제 목록, 클리어 보상 UI를 위한 승인된 Phase 2 구현 기준
