@@ -10,6 +10,7 @@ public class PlayerBall : MonoBehaviour
     [Header("--- 이동 및 점프 설정 ---")]
     [SerializeField] private int jumpPower = 30;
     [SerializeField] private int speed = 50;
+    [SerializeField] private int maxspeed = 100;
 
     [Header("Player State")]
     public bool isSpecialState = false;

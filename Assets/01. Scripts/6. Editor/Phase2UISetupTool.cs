@@ -100,9 +100,17 @@ public static class Phase2UISetupTool
             if (eventSystemCount != 1) error($"{path}: EventSystem은 정확히 하나여야 합니다. 현재 {eventSystemCount}개입니다.");
 
             if (path.EndsWith("Shop.unity", StringComparison.Ordinal))
+            {
                 ValidateObjectReference(scene, "SkinShopUI", "skinCardPrefab", error);
+                ValidateCanvasHasOnlyRectTransformChildren(scene, path, "ShopCanvas", error);
+            }
             if (path.EndsWith("Achievements.unity", StringComparison.Ordinal))
+            {
                 ValidateObjectReference(scene, "AchievementListUI", "achievementCardPrefab", error);
+                ValidateCanvasHasOnlyRectTransformChildren(scene, path, "AchievementsCanvas", error);
+            }
+            if (path.EndsWith("Main.unity", StringComparison.Ordinal))
+                ValidateMainSaveLoadToggle(scene, path, error);
             if (path.EndsWith("Clear.unity", StringComparison.Ordinal))
             {
                 ValidateObjectReference(scene, "ClearSceneUI", "stageTitleText", error);
@@ -200,7 +208,7 @@ public static class Phase2UISetupTool
         TMP_Text feedback = CreateText(canvas.transform, "Feedback Text", string.Empty, 20, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 65f), new Vector2(700f, 35f));
         Button main = CreateButton(canvas.transform, "Main Button", "메인으로", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 25f), new Vector2(180f, 48f));
 
-        SkinShopUI ui = new GameObject("SkinShopUI").AddComponent<SkinShopUI>();
+        SkinShopUI ui = new GameObject("SkinShopUI", typeof(RectTransform)).AddComponent<SkinShopUI>();
         ui.transform.SetParent(canvas.transform, false);
         ui.Configure(skinCard, scroll.content, gold, feedback);
         UnityEventTools.AddPersistentListener(main.onClick, ui.OnMainMenuButtonClicked);
@@ -226,7 +234,7 @@ public static class Phase2UISetupTool
         TMP_Text feedback = CreateText(canvas.transform, "Feedback Text", string.Empty, 20, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 65f), new Vector2(700f, 35f));
         Button main = CreateButton(canvas.transform, "Main Button", "메인으로", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 25f), new Vector2(180f, 48f));
 
-        AchievementListUI ui = new GameObject("AchievementListUI").AddComponent<AchievementListUI>();
+        AchievementListUI ui = new GameObject("AchievementListUI", typeof(RectTransform)).AddComponent<AchievementListUI>();
         ui.transform.SetParent(canvas.transform, false);
         ui.Configure(achievementCard, scroll.content, feedback);
         UnityEventTools.AddPersistentListener(all.onClick, ui.ShowAll);
@@ -300,6 +308,7 @@ public static class Phase2UISetupTool
             UnityEventTools.AddPersistentListener(confirm.onClick, ui.ConfirmLoad);
             UnityEventTools.AddPersistentListener(cancel.onClick, ui.CancelLoad);
             confirmPanel.SetActive(false);
+            panel.SetActive(false);
         }
 
         SceneButtonController sceneButtons = FindInScene<SceneButtonController>(scene);
@@ -309,6 +318,7 @@ public static class Phase2UISetupTool
         Button shop = FindButton(scene, "ShopButton");
         Button achievements = FindButton(scene, "AchievementsButton");
         Button back = FindButton(scene, "BackButton", "MainMenuButton");
+        Button saveLoad = FindButton(scene, "SaveButton", "SaveLoadButton");
 
         if (FindTransform(scene, "Phase2Navigation") == null)
         {
@@ -318,7 +328,7 @@ public static class Phase2UISetupTool
             achievements = CreateButton(navigation.transform, "AchievementsButton", "도전과제", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 30f), new Vector2(220f, 45f));
         }
 
-        AssignSceneButtonsIfEmpty(sceneButtons, play, shop, achievements, back);
+        AssignSceneButtonsIfEmpty(sceneButtons, play, shop, achievements, back, saveLoad);
     }
 
     private static void ConfigureStageScene(Scene scene)
@@ -425,11 +435,18 @@ public static class Phase2UISetupTool
         GameObject root = PrefabUtility.LoadPrefabContents(path);
         try
         {
-            if (root.GetComponentInChildren<AchievementPopupUI>(true) != null) return;
+            AchievementPopupUI existingPopup = root.GetComponentInChildren<AchievementPopupUI>(true);
+            if (existingPopup != null)
+            {
+                Canvas existingCanvas = existingPopup.GetComponent<Canvas>();
+                if (existingCanvas != null && ApplyAchievementPopupCanvas(existingCanvas))
+                    PrefabUtility.SaveAsPrefabAsset(root, path);
+                return;
+            }
 
             GameObject canvasRoot = CreateUiObject("AchievementPopupCanvas", root.transform);
             Canvas canvas = canvasRoot.AddComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            ApplyAchievementPopupCanvas(canvas);
             CanvasScaler scaler = canvasRoot.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1920f, 1080f);
@@ -469,6 +486,9 @@ public static class Phase2UISetupTool
         SceneManager.MoveGameObjectToScene(root, scene);
         Canvas canvas = root.AddComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.additionalShaderChannels = AdditionalCanvasShaderChannels.TexCoord1
+            | AdditionalCanvasShaderChannels.Normal
+            | AdditionalCanvasShaderChannels.Tangent;
         CanvasScaler scaler = root.AddComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1920f, 1080f);
@@ -494,8 +514,7 @@ public static class Phase2UISetupTool
         GameObject viewport = CreateUiObject("Viewport", root.transform);
         Image viewportImage = viewport.AddComponent<Image>();
         viewportImage.color = Color.clear;
-        Mask mask = viewport.AddComponent<Mask>();
-        mask.showMaskGraphic = false;
+        viewport.AddComponent<RectMask2D>();
         SetStretch(viewport.GetComponent<RectTransform>(), Vector2.zero);
 
         GameObject content = CreateUiObject("Content", viewport.transform);
@@ -668,13 +687,15 @@ public static class Phase2UISetupTool
         Button play,
         Button shop,
         Button achievements,
-        Button back)
+        Button back,
+        Button saveLoad = null)
     {
         SerializedObject serialized = new SerializedObject(controller);
         AssignButtonIfEmpty(serialized, "playButton", play);
         AssignButtonIfEmpty(serialized, "shopButton", shop);
         AssignButtonIfEmpty(serialized, "achievementsButton", achievements);
         AssignButtonIfEmpty(serialized, "backButton", back);
+        AssignButtonIfEmpty(serialized, "saveLoadButton", saveLoad);
         serialized.ApplyModifiedPropertiesWithoutUndo();
     }
 
@@ -821,10 +842,105 @@ public static class Phase2UISetupTool
                 || root.GetComponentInChildren<HUDController>(true) == null
                 || root.GetComponentInChildren<SkyboxController>(true) == null)
                 error($"{path}: MasterManager의 기존 네 공용 매니저 구성이 보존되지 않았습니다.");
+
+            AchievementPopupUI popup = root.GetComponentInChildren<AchievementPopupUI>(true);
+            if (popup == null)
+            {
+                error($"{path}: AchievementPopupUI가 없습니다.");
+                return;
+            }
+
+            Canvas popupCanvas = popup.GetComponent<Canvas>();
+            if (popupCanvas == null)
+            {
+                error($"{path}: AchievementPopupCanvas에 Canvas가 없습니다.");
+                return;
+            }
+
+            if (popupCanvas.sortingOrder < 100)
+                error($"{path}: 도전과제 팝업 Canvas sortingOrder가 너무 낮습니다 ({popupCanvas.sortingOrder}).");
+            if ((popupCanvas.additionalShaderChannels & AdditionalCanvasShaderChannels.TexCoord1) == 0)
+                error($"{path}: 도전과제 팝업 Canvas에 TMP용 Additional Shader Channels가 없습니다.");
         }
         finally
         {
             PrefabUtility.UnloadPrefabContents(root);
         }
+    }
+
+    private static bool ApplyAchievementPopupCanvas(Canvas canvas)
+    {
+        bool changed = false;
+        if (canvas.renderMode != RenderMode.ScreenSpaceOverlay)
+        {
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            changed = true;
+        }
+
+        if (!canvas.overrideSorting)
+        {
+            canvas.overrideSorting = true;
+            changed = true;
+        }
+
+        if (canvas.sortingOrder < 200)
+        {
+            canvas.sortingOrder = 200;
+            changed = true;
+        }
+
+        AdditionalCanvasShaderChannels channels = AdditionalCanvasShaderChannels.TexCoord1
+            | AdditionalCanvasShaderChannels.Normal
+            | AdditionalCanvasShaderChannels.Tangent;
+        if (canvas.additionalShaderChannels != channels)
+        {
+            canvas.additionalShaderChannels = channels;
+            changed = true;
+        }
+
+        return changed;
+    }
+
+    private static void ValidateCanvasHasOnlyRectTransformChildren(Scene scene, string path, string canvasName, Action<string> error)
+    {
+        Transform canvas = FindTransform(scene, canvasName);
+        if (canvas == null)
+        {
+            error($"{path}: {canvasName}가 없습니다.");
+            return;
+        }
+
+        foreach (Transform child in canvas)
+        {
+            if (child is RectTransform) continue;
+            error($"{path}: {canvasName} 아래 '{child.name}'이 RectTransform이 아닙니다. 캔버스가 통째로 안 보일 수 있습니다.");
+        }
+    }
+
+    private static void ValidateMainSaveLoadToggle(Scene scene, string path, Action<string> error)
+    {
+        SceneButtonController controller = FindInScene<SceneButtonController>(scene);
+        if (controller == null)
+        {
+            error($"{path}: SceneButtonController가 없습니다.");
+            return;
+        }
+
+        SerializedObject serialized = new SerializedObject(controller);
+        SerializedProperty saveLoad = serialized.FindProperty("saveLoadButton");
+        if (saveLoad == null || saveLoad.objectReferenceValue == null)
+            error($"{path}: SceneButtonController.saveLoadButton이 비어 있습니다. Main의 SaveButton을 연결하세요.");
+
+        Transform savePanel = FindTransform(scene, "SavePanel");
+        if (savePanel == null)
+        {
+            error($"{path}: SavePanel이 없습니다.");
+            return;
+        }
+
+        if (savePanel.gameObject.activeSelf)
+            error($"{path}: SavePanel 기본 상태는 숨김이어야 합니다.");
+        if (savePanel.GetComponent<SaveCodeUI>() == null)
+            error($"{path}: SavePanel에 SaveCodeUI가 없습니다.");
     }
 }

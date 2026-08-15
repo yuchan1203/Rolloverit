@@ -23,7 +23,7 @@ public class SceneButtonController : MonoBehaviour
     [FormerlySerializedAs("mainMenuButton")]
     [SerializeField] private Button backButton;
 
-    [Tooltip("저장/로드 팝업을 표시하거나 숨깁니다.")]
+    [Tooltip("저장/로드 패널을 표시하거나 숨깁니다. 연결된 씬에서만 동작합니다.")]
     [FormerlySerializedAs("saveLoadButton")]
     [SerializeField] private Button saveLoadButton;
 
@@ -33,13 +33,27 @@ public class SceneButtonController : MonoBehaviour
         Bind(shopButton, GameSceneNames.Shop);
         Bind(achievementsButton, GameSceneNames.Achievements);
         Bind(backButton, GameSceneNames.Main);
-        Toggle(saveLoadButton);
+        BindSaveLoad(saveLoadButton);
     }
 
-    private void Toggle(Button button)
+    private static void BindSaveLoad(Button button)
     {
         if (button == null) return;
-        button.gameObject.SetActive(SaveCodeUI.Instance != null && SaveCodeUI.Instance.IsLoadConfirmPanelActive);
+        button.onClick.RemoveAllListeners();
+        button.onClick.AddListener(ToggleSavePanel);
+    }
+
+    private static void ToggleSavePanel()
+    {
+        AudioManager.Instance?.PlayClickSound();
+        SaveCodeUI ui = SaveCodeUI.Resolve();
+        if (ui == null)
+        {
+            Debug.LogWarning("[SceneButtonController] 저장/로드 패널(SaveCodeUI)을 찾지 못했습니다.");
+            return;
+        }
+
+        ui.TogglePanel();
     }
 
     private static void Bind(Button button, string sceneName)

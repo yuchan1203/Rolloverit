@@ -3,9 +3,11 @@ using UnityEngine;
 using TMPro;
 
 // AchievementManager.OnAchievementUnlocked를 구독해 짧게 팝업을 띄우는 최소 구현.
-// DontDestroyOnLoad 오브젝트(예: HUD 캔버스)에 붙여야 씬 전환 중에도 알림을 놓치지 않음.
+// MasterManager(DontDestroyOnLoad) 아래 두어 씬 전환 중에도 알림을 놓치지 않는다.
 public class AchievementPopupUI : MonoBehaviour
 {
+    public static AchievementPopupUI Instance { get; private set; }
+
     [SerializeField] private GameObject popupRoot;
     [SerializeField] private TMP_Text titleText;
     [SerializeField] private TMP_Text descriptionText;
@@ -21,6 +23,17 @@ public class AchievementPopupUI : MonoBehaviour
         descriptionText = description;
     }
 
+    void Awake()
+    {
+        if (Instance != null && Instance != this)
+        {
+            enabled = false;
+            return;
+        }
+
+        Instance = this;
+    }
+
     void OnEnable()
     {
         Subscribe();
@@ -31,18 +44,25 @@ public class AchievementPopupUI : MonoBehaviour
         Subscribe();
     }
 
-    void OnDisable()
+    void OnDestroy()
     {
-        if (subscribed && AchievementManager.Instance != null)
-            AchievementManager.Instance.OnAchievementUnlocked -= ShowPopup;
-        subscribed = false;
+        Unsubscribe();
+        if (Instance == this) Instance = null;
     }
 
     private void Subscribe()
     {
-        if (subscribed || AchievementManager.Instance == null) return;
+        if (!enabled || subscribed || AchievementManager.Instance == null) return;
         AchievementManager.Instance.OnAchievementUnlocked += ShowPopup;
         subscribed = true;
+    }
+
+    private void Unsubscribe()
+    {
+        if (!subscribed) return;
+        if (AchievementManager.Instance != null)
+            AchievementManager.Instance.OnAchievementUnlocked -= ShowPopup;
+        subscribed = false;
     }
 
     private void ShowPopup(AchievementData achievement)

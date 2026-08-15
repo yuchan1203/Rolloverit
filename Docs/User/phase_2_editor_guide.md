@@ -101,6 +101,10 @@ Shop 또는 Achievements 버튼을 눌렀을 때 씬을 찾을 수 없다는 오
 
 저장 데이터는 게임 실행 중 메모리에만 있습니다. 자동 저장은 하지 않습니다.
 
+Main의 `SaveButton`은 `SceneButtonController.saveLoadButton`에 연결되어 있습니다. 버튼을 누르면 `SavePanel`이 열리거나 닫힙니다. SavePanel은 처음부터 숨겨져 있고, 버튼 자체는 끄지 않습니다.
+
+다른 씬에도 같은 칸에 버튼을 연결하면 같은 패널을 토글합니다. 지금은 Main에만 버튼을 두었습니다.
+
 ### 저장
 
 1. Main 화면에서 저장 패널을 엽니다.
@@ -322,21 +326,23 @@ Shop과 Achievements 씬에는 직접 Play Mode를 시작할 수 있도록 `Mast
 ## 13. 전체 Play Mode 확인 순서
 
 1. `Main.unity`를 열고 Play합니다.
-2. 저장 코드 생성 버튼을 눌러 코드가 표시되는지 확인합니다.
-3. StageSelect에서 Stage 1에 들어갑니다.
-4. 포기 버튼을 누른 뒤 취소하여 플레이가 재개되는지 확인합니다.
-5. 다시 포기하고 확인하여 StageSelect로 돌아오는지 확인합니다.
-6. 골드와 별이 늘지 않았는지 확인합니다.
-7. Stage 1을 클리어합니다.
-8. Clear 화면에 이번 골드와 별 1~3개가 보이는지 확인합니다.
-9. StageSelect 버튼으로 돌아가 별이 갱신됐는지 확인합니다.
-10. Stage 1을 다시 클리어해 재클리어 골드가 지급되는지 확인합니다.
-11. Main → Shop에서 스킨 카드가 자동 생성되는지 확인합니다.
-12. 스킨을 구매하고 장착한 뒤 Stage에서 색이 적용되는지 확인합니다.
-13. Main → Achievements에서 달성/미달성 카드와 진행도를 확인합니다.
-14. 새 저장 코드를 생성합니다.
-15. 데이터를 일부 변경한 뒤 저장 코드를 불러와 이전 상태가 복원되는지 확인합니다.
-16. Console에 예외와 Missing Reference가 없는지 확인합니다.
+2. `SaveButton`으로 저장 패널을 연 뒤, `저장 코드 만들기`를 눌러 코드가 표시되는지 확인합니다.
+3. 같은 버튼으로 패널이 다시 숨겨지는지 확인합니다.
+4. StageSelect에서 Stage 1에 들어갑니다.
+5. 포기 버튼을 누른 뒤 취소하여 플레이가 재개되는지 확인합니다.
+6. 다시 포기하고 확인하여 StageSelect로 돌아오는지 확인합니다.
+7. 골드와 별이 늘지 않았는지 확인합니다.
+8. Stage 1을 클리어합니다.
+9. Clear 화면에 이번 골드와 별 1~3개가 보이는지 확인합니다.
+10. StageSelect 버튼으로 돌아가 별이 갱신됐는지 확인합니다.
+11. Stage 1을 다시 클리어해 재클리어 골드가 지급되는지 확인합니다.
+12. Main → Shop에서 제목·골드·스킨 카드 2개가 보이는지 확인합니다.
+13. 스킨을 구매하고 장착한 뒤 Stage에서 색이 적용되는지 확인합니다.
+14. Main → Achievements에서 제목과 카드 7개가 보이는지 확인합니다.
+15. 스테이지 클리어 등 달성 시 팝업이 씬을 바꿔도 보이는지 확인합니다.
+16. 새 저장 코드를 생성합니다.
+17. 데이터를 일부 변경한 뒤 저장 코드를 불러와 이전 상태가 복원되는지 확인합니다.
+18. Console에 `SerializedObjectNotCreatableException`과 Missing Reference가 없는지 확인합니다.
 
 ## 14. 문제 해결
 
@@ -352,6 +358,7 @@ Shop과 Achievements 씬에는 직접 Play Mode를 시작할 수 있도록 `Mast
 - 도전과제 경로가 `Assets/Resources/Achievements/`인지 확인
 - ID가 비어 있거나 중복되지 않았는지 확인
 - 카드 프리팹과 Container가 UI 컴포넌트에 연결됐는지 확인
+- Shop/Achievements 캔버스 아래에 일반 Transform(RectTransform 아님) 자식이 없는지 확인. `SkinShopUI`/`AchievementListUI`는 RectTransform이어야 합니다.
 - `Validate Phase 2 Setup` 실행
 
 ### 저장 코드를 만들었지만 복사되지 않음

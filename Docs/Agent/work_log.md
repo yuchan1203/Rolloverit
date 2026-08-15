@@ -49,3 +49,45 @@
 - 한 일: 인스펙터에 연결된 버튼만 씬을 바꾸도록 바꿈. 빈 칸은 무시. StageSelect의 기존 MainMenuButton을 돌아가기에 연결. 설치 도구는 빈 슬롯만 채움.
 - 결과: 이전 CS0136/CS0103/CS1061 원인은 제거. Unity 배치 컴파일로 확인. Play Mode 전체 흐름은 미확인.
 - 관련: 이 변경 세트
+
+## 2026-08-15 — Phase 4 작업 지시서 작성
+
+- 범위: `Docs/Agent/phase_4_implementation_plan.md`, `AGENTS.md`, `Docs/Agent/README.md`, `Docs/README.md`. 게임플레이 코드는 변경하지 않음
+- 한 일: 로컬/원격 `master`가 `1ac4a9b`로 일치함을 확인한 뒤, 팝업 DDOL·Shop/Achievements 빈 화면·RectTransform 에디터 예외·저장 창 토글을 Phase 4 실행 기준으로 정리
+- 결과: 지시서만 추가. Play Mode 수정은 하지 않음. stash pop 및 초안 PR 머지는 지시서에서 금지
+- 관련: `origin/master` `1ac4a9b`
+
+## 2026-08-15 — Phase 4 지시서에 사용자 답 반영
+
+- 범위: `phase_4_implementation_plan.md`, `phase_3_status_report.md` §8, `Docs/Agent/README.md`
+- 한 일: 제품 질문을 Phase 4 범위에 넣고, 저장은 Main 버튼만·다른 씬 확장 가능한 구조, Shop/Achievements는 골드·제목까지 공백, RectTransform 예외는 Play 진입으로 확정
+- 결과: 지시서 갱신. 게임플레이 코드는 변경하지 않음. 스테이지 수·플랫폼 등은 여전히 미답이라 P4-6 구현 금지
+- 관련: 이 변경 세트
+
+## 2026-08-15 — P4-3 Play 진입 RectTransform 예외
+
+- 범위: `MasterManager.cs`, `PlayModeInspectorGuard.cs`, Shop/Achievements 캔버스 자식
+- 한 일: 중복 MasterManager는 Destroy 전에 비활성화. Play 진입 때 인스펙터 선택을 비움. Shop/Achievements의 일반 Transform 컨트롤러를 RectTransform으로 바꿈
+- 결과: Unity `6000.3.15f1` 배치 컴파일 성공. Play Mode에서 예외가 사라졌는지는 사용자 확인 필요
+- 관련: Phase 4 P4-3
+
+## 2026-08-15 — P4-2 Shop/Achievements 빈 화면
+
+- 범위: `Shop.unity`, `Achievements.unity`, `Phase2UISetupTool.cs`
+- 한 일: 캔버스 아래 일반 Transform이 배치를 깨는 문제를 제거하고, Viewport Mask(스프라이트 없음)를 RectMask2D로 교체. 카드 자동 생성은 유지
+- 결과: 검증 메뉴에서 Shop/Achievements 캔버스 자식이 모두 RectTransform임을 확인. Game 뷰 표시는 사용자 Play 확인 필요
+- 관련: Phase 4 P4-2
+
+## 2026-08-15 — P4-1 도전과제 팝업 DDOL
+
+- 범위: `AchievementPopupUI.cs`, `MasterManager.prefab`
+- 한 일: 팝업은 MasterManager 아래 유지. 생존 인스턴스만 구독하고, 복제본 OnDisable이 구독을 끊지 않게 OnDestroy에서만 해제. 캔버스 sortingOrder 200, TMP Additional Shader Channels 25
+- 결과: 프리팹 검증 통과. 클리어 후 씬 전환 표시는 사용자 Play 확인 필요
+- 관련: Phase 4 P4-1
+
+## 2026-08-15 — P4-4 저장/로드 패널 토글
+
+- 범위: `SceneButtonController.cs`, `SaveCodeUI.cs`, `Main.unity`, `Docs/User/phase_2_editor_guide.md`
+- 한 일: Main `SaveButton`을 `saveLoadButton`에 연결. 클릭 시 SavePanel만 토글하고 버튼은 끄지 않음. 패널 기본 숨김. 패널을 MasterManager 팝업 캔버스로 옮겨 다른 씬에서 칸만 연결해도 같은 API를 쓰게 함. 씬 이름 하드코딩 없음
+- 결과: 검증 메뉴에서 Main 버튼 연결과 SavePanel 숨김 확인. Play Mode 토글은 사용자 확인 필요. Shop/Achievements에 저장 버튼은 만들지 않음
+- 관련: Phase 4 P4-4

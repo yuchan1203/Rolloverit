@@ -5,9 +5,10 @@ This file is for coding agents, not for the player or level designer.
 Before changing gameplay, scenes, prefabs, or stage data, read:
 
 1. `Docs/Agent/README.md`
-2. `Docs/Agent/phase_3_status_report.md`
-3. `Docs/Agent/code_review_2026-08-08.md`
-4. The relevant current guide under `Docs/User/`
+2. `Docs/Agent/phase_4_implementation_plan.md` when doing Phase 4 work
+3. `Docs/Agent/phase_3_status_report.md`
+4. `Docs/Agent/code_review_2026-08-08.md`
+5. The relevant current guide under `Docs/User/`
 
 Treat `Docs/Archive/` as historical evidence only. Do not implement from an archived plan without reconciling it with the current code and assets.
 

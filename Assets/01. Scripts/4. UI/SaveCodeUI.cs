@@ -1,5 +1,6 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class SaveCodeUI : MonoBehaviour
 {
@@ -7,9 +8,31 @@ public class SaveCodeUI : MonoBehaviour
     [SerializeField] private TMP_InputField loadCodeInput;
     [SerializeField] private GameObject loadConfirmPanel;
     [SerializeField] private TMP_Text feedbackText;
+    [SerializeField] private GameObject panelRoot;
 
     public bool IsLoadConfirmPanelActive => loadConfirmPanel != null && loadConfirmPanel.activeSelf;
+    public bool IsPanelVisible => PanelRoot.activeSelf;
     public static SaveCodeUI Instance { get; private set; }
+
+    private GameObject PanelRoot => panelRoot != null ? panelRoot : gameObject;
+    private bool attachedToPersistentHost;
+
+    public static SaveCodeUI Resolve()
+    {
+        if (Instance != null) return Instance;
+        return FindFirstObjectByType<SaveCodeUI>(FindObjectsInactive.Include);
+    }
+
+    public void TogglePanel()
+    {
+        GameObject root = PanelRoot;
+        bool show = !root.activeSelf;
+        root.SetActive(show);
+        if (!show) return;
+
+        AttachToPersistentHost();
+        if (loadConfirmPanel != null) loadConfirmPanel.SetActive(false);
+    }
 
     private void Awake()
     {
@@ -24,6 +47,7 @@ public class SaveCodeUI : MonoBehaviour
 
     private void Start()
     {
+        AttachToPersistentHost();
         if (saveCodeOutputInput != null) saveCodeOutputInput.readOnly = true;
         if (loadConfirmPanel != null) loadConfirmPanel.SetActive(false);
         if (PlayerDataManager.Instance != null) PlayerDataManager.Instance.OnDataChanged += Refresh;
@@ -41,6 +65,59 @@ public class SaveCodeUI : MonoBehaviour
     private void OnDestroy()
     {
         if (PlayerDataManager.Instance != null) PlayerDataManager.Instance.OnDataChanged -= Refresh;
+        if (Instance == this) Instance = null;
+    }
+
+    private void AttachToPersistentHost()
+    {
+        if (attachedToPersistentHost) return;
+
+        Canvas host = FindPersistentCanvas();
+        if (host == null)
+        {
+            transform.SetParent(null, true);
+            EnsureStandaloneCanvas();
+            DontDestroyOnLoad(gameObject);
+            if (loadConfirmPanel != null)
+                loadConfirmPanel.transform.SetParent(transform, false);
+            attachedToPersistentHost = true;
+            return;
+        }
+
+        if (transform.parent != host.transform)
+            transform.SetParent(host.transform, false);
+
+        if (loadConfirmPanel != null && loadConfirmPanel.transform.parent != host.transform)
+            loadConfirmPanel.transform.SetParent(host.transform, false);
+
+        attachedToPersistentHost = true;
+    }
+
+    private static Canvas FindPersistentCanvas()
+    {
+        if (MasterManager.Instance == null) return null;
+        return MasterManager.Instance.GetComponentInChildren<Canvas>(true);
+    }
+
+    private void EnsureStandaloneCanvas()
+    {
+        if (GetComponentInParent<Canvas>() != null) return;
+
+        Canvas canvas = gameObject.AddComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.overrideSorting = true;
+        canvas.sortingOrder = 150;
+        canvas.additionalShaderChannels = AdditionalCanvasShaderChannels.TexCoord1
+            | AdditionalCanvasShaderChannels.Normal
+            | AdditionalCanvasShaderChannels.Tangent;
+
+        CanvasScaler scaler = gameObject.AddComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1920f, 1080f);
+        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+
+        if (GetComponent<GraphicRaycaster>() == null)
+            gameObject.AddComponent<GraphicRaycaster>();
     }
 
     public void OnGenerateCodeButtonClicked()
