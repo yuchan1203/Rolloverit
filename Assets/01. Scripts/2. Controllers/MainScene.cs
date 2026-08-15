@@ -13,10 +13,16 @@ public class MainMenuController : MonoBehaviour
     [SerializeField] private Button shopButton;
     [SerializeField] private Button achievementsButton;
 
-    public void ConfigurePhase2Buttons(Button shop, Button achievements)
+    public void ConfigureButtons(Button play, Button shop, Button achievements)
     {
+        if (play != null) playButton = play;
         shopButton = shop;
         achievementsButton = achievements;
+    }
+
+    public void ConfigurePhase2Buttons(Button shop, Button achievements)
+    {
+        ConfigureButtons(playButton, shop, achievements);
     }
 
     private void Start()

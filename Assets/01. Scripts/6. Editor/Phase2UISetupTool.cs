@@ -303,15 +303,29 @@ public static class Phase2UISetupTool
             confirmPanel.SetActive(false);
         }
 
-        MainMenuController mainMenu = FindInScene<MainMenuController>(scene);
-        if (mainMenu != null && FindTransform(scene, "Phase2Navigation") == null)
+        MainMenuController menuController = FindInScene<MainMenuController>(scene);
+        if (menuController == null) return;
+
+        Button play = FindButton(scene, "Stage Select Button", "PlayButton", "StageSelectButton");
+        Button shop;
+        Button achievements;
+        Transform navigation = FindTransform(scene, "Phase2Navigation");
+        if (navigation == null)
         {
-            GameObject navigation = CreateUiObject("Phase2Navigation", canvas.transform);
-            SetRect(navigation.GetComponent<RectTransform>(), new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-220f, 125f), new Vector2(260f, 130f));
-            Button shop = CreateButton(navigation.transform, "ShopButton", "상점", new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -30f), new Vector2(220f, 45f));
-            Button achievements = CreateButton(navigation.transform, "AchievementsButton", "도전과제", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 30f), new Vector2(220f, 45f));
-            mainMenu.ConfigurePhase2Buttons(shop, achievements);
+            GameObject navigationRoot = CreateUiObject("Phase2Navigation", canvas.transform);
+            navigation = navigationRoot.transform;
+            // Stage Select는 우하단이므로 상점/도전과제는 우상단에 둔다.
+            SetRect(navigationRoot.GetComponent<RectTransform>(), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-150f, -90f), new Vector2(260f, 130f));
+            shop = CreateButton(navigation, "ShopButton", "상점", new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -30f), new Vector2(220f, 45f));
+            achievements = CreateButton(navigation, "AchievementsButton", "도전과제", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 30f), new Vector2(220f, 45f));
         }
+        else
+        {
+            shop = FindButton(scene, "ShopButton");
+            achievements = FindButton(scene, "AchievementsButton");
+        }
+
+        menuController.ConfigureButtons(play, shop, achievements);
     }
 
     private static void ConfigureStageScene(Scene scene)
@@ -638,6 +652,18 @@ public static class Phase2UISetupTool
             {
                 if (transform.name == objectName) return transform;
             }
+        }
+        return null;
+    }
+
+    private static Button FindButton(Scene scene, params string[] objectNames)
+    {
+        foreach (string objectName in objectNames)
+        {
+            Transform transform = FindTransform(scene, objectName);
+            if (transform == null) continue;
+            Button button = transform.GetComponent<Button>();
+            if (button != null) return button;
         }
         return null;
     }
