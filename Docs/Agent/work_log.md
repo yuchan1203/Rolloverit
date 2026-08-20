@@ -98,3 +98,38 @@
 - 한 일: NuGet `Packages` 무시 규칙을 피해 UPM 매니페스트를 추적하게 함. Cursor 프로젝트 MCP와 Unity CLI 규칙을 넣고, 열린 에디터는 `unity command`로 다루도록 에이전트 안내를 보강함
 - 결과: CLI `1.0.0-beta.5`, 에디터 `6000.3.15f1` Pipeline `ready`, `unity command editor_status` 성공. 이 세션의 MCP 도구 목록에는 `unity`가 아직 없음(Cursor MCP 토글/창 재로드 필요). Build Profile 수정은 포함하지 않음
 - 관련: Unity CLI + `com.unity.pipeline` 0.5.0-exp.1
+
+## 2026-08-21 — Phase 5.1 기획·라이브 검증
+
+- 범위: `Docs/Agent/phase_5_implementation_plan.md`, `phase_5_1_verification.md`, 인덱스(`AGENTS.md`, `Docs/README.md`, `Docs/Agent/README.md`, `Docs/User/README.md`, `Docs/Archive/README.md`), `phase_3_status_report.md` 배너, `phase_4_implementation_plan.md` 상태. 게임플레이 코드·씬·프리팹은 변경하지 않음
+- 한 일: 로컬/원격 `master` `02eb494` 일치 확인. Unity MCP로 Main/Shop/Achievements/StageSelect/Stage Play를 돌리고 Overlay를 `source=screen`으로 확인. 문서 실행 기준을 Phase 5로 옮김
+- 결과: RectTransform 예외·Shop/Achievements 표시·Stage 1 조립은 통과. 저장 패널과 도전과제 팝업은 꺼진 `AchievementPopupCanvas` 때문에 화면에 안 보임 → 5.2. 제품 질문(Q1~Q9)은 미답 유지. 빌드 프로파일 LF/CRLF dirty와 `stash@{0}`는 손대지 않음
+- 관련: Phase 5.1. 원격 초안 PR #3/#4/#5는 계속 미머지
+
+## 2026-08-21 — Phase 5 종료 보고 형식에 사용자 대기 항목 추가
+
+- 범위: `Docs/Agent/phase_5_implementation_plan.md` §8~§9
+- 한 일: 단계 종료 보고에 ‘사용자를 기다리는 항목’을 필요할 때만 넣도록 적음. 5.2는 사용자 승인 후에만 연다고 명시
+- 결과: 문서만 변경. 5.2 코드는 아직 시작하지 않음
+- 관련: Phase 5.1 후속
+
+## 2026-08-21 — Phase 5.2 저장 패널 호스트와 팝업 캔버스 활성
+
+- 범위: `SaveCodeUI.cs`, `AchievementPopupUI.cs`, `MasterManager.cs`, `Docs/User/phase_2_editor_guide.md`, `phase_5_implementation_plan.md`, `phase_4_implementation_plan.md`
+- 한 일: SavePanel을 꺼진 `AchievementPopupCanvas` 대신 항상 켜진 `PersistentOverlayCanvas`로 옮김. 팝업은 ShowPopup 때 캔버스를 켜고 숨길 때 끈다. MasterManager Awake에서 꺼진 팝업을 한 번 켜 구독이 돌게 함
+- 결과: Main Overlay에서 저장 패널이 보임. 강제 ShowPopup으로 Main·Shop Overlay에 `첫 클리어` 배너 확인. Shop 카드 2, Achievements 카드 7, Stage 1 모듈 5 회귀. 실제 클리어 달성은 5.3. 빌드 프로파일 dirty는 손대지 않음
+- 관련: Phase 5.2
+
+## 2026-08-21 — Phase 5.3 플레이 흐름 검증과 스크린샷 아카이브
+
+- 범위: `Docs/Agent/phase_5_3_verification.md`, `phase_5_implementation_plan.md`, `phase_4_implementation_plan.md`, `verification/phase_5/*.png`, 인덱스. 게임플레이 코드·씬·프리팹은 변경하지 않음
+- 한 일: Main 저장 코드 생성·잘못된 코드 거부·골드 42 왕복, Stage 1 포기 취소/확인, `CompleteStage()`로 클리어·Clear 보상·실제 `first_clear` 팝업을 Play Mode에서 확인. Overlay PNG는 `Docs/Agent/verification/`에 보관하고 MCP가 만든 `Assets/Docs` 복사본만 지움
+- 결과: 5.3 항목 통과. Phase 5(파이프라인·문서·검증) 종료. Q1–Q9는 미답으로 이후 제품 Phase에 이관. 빌드 프로파일 dirty와 `stash@{0}`는 손대지 않음. PNG 커밋 여부는 사용자 결정
+- 관련: Phase 5.3
+
+## 2026-08-21 — 검증 PNG는 git에 넣지 않음
+
+- 범위: `.gitignore`, `Docs/Agent/verification/README.md`, `phase_5_implementation_plan.md`
+- 한 일: `Docs/Agent/verification/**/*.png`를 무시하고, 로컬 아카이브만 유지하도록 문서를 맞춤
+- 결과: PNG는 작업 트리에 남고 커밋 대상에서 빠짐. 빌드 프로파일 dirty는 계속 제외
+- 관련: Phase 5 커밋

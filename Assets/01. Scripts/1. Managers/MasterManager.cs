@@ -9,6 +9,10 @@ public class MasterManager : MonoBehaviour
         {
             Instance = this;
             DontDestroyOnLoad(gameObject);
+            // 프리팹에서 팝업 캔버스가 꺼져 있으면 Awake/구독이 안 돈다. 켠 뒤 Start에서 다시 숨긴다.
+            AchievementPopupUI popup = GetComponentInChildren<AchievementPopupUI>(true);
+            if (popup != null && !popup.gameObject.activeSelf)
+                popup.gameObject.SetActive(true);
         }
         else
         {

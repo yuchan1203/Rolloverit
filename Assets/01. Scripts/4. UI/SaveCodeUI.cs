@@ -10,8 +10,10 @@ public class SaveCodeUI : MonoBehaviour
     [SerializeField] private TMP_Text feedbackText;
     [SerializeField] private GameObject panelRoot;
 
+    public const string PersistentOverlayName = "PersistentOverlayCanvas";
+
     public bool IsLoadConfirmPanelActive => loadConfirmPanel != null && loadConfirmPanel.activeSelf;
-    public bool IsPanelVisible => PanelRoot.activeSelf;
+    public bool IsPanelVisible => PanelRoot.activeInHierarchy;
     public static SaveCodeUI Instance { get; private set; }
 
     private GameObject PanelRoot => panelRoot != null ? panelRoot : gameObject;
@@ -72,7 +74,7 @@ public class SaveCodeUI : MonoBehaviour
     {
         if (attachedToPersistentHost) return;
 
-        Canvas host = FindPersistentCanvas();
+        Canvas host = FindOrCreatePersistentOverlay();
         if (host == null)
         {
             transform.SetParent(null, true);
@@ -93,10 +95,39 @@ public class SaveCodeUI : MonoBehaviour
         attachedToPersistentHost = true;
     }
 
-    private static Canvas FindPersistentCanvas()
+    // AchievementPopupCanvas는 평소 꺼져 있으므로 저장 호스트로 쓰지 않는다.
+    private static Canvas FindOrCreatePersistentOverlay()
     {
         if (MasterManager.Instance == null) return null;
-        return MasterManager.Instance.GetComponentInChildren<Canvas>(true);
+
+        Transform existing = MasterManager.Instance.transform.Find(PersistentOverlayName);
+        if (existing != null)
+        {
+            Canvas found = existing.GetComponent<Canvas>();
+            if (found != null)
+            {
+                if (!existing.gameObject.activeSelf)
+                    existing.gameObject.SetActive(true);
+                return found;
+            }
+        }
+
+        GameObject go = new GameObject(PersistentOverlayName, typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+        go.transform.SetParent(MasterManager.Instance.transform, false);
+
+        Canvas canvas = go.GetComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.overrideSorting = true;
+        canvas.sortingOrder = 150;
+        canvas.additionalShaderChannels = AdditionalCanvasShaderChannels.TexCoord1
+            | AdditionalCanvasShaderChannels.Normal
+            | AdditionalCanvasShaderChannels.Tangent;
+
+        CanvasScaler scaler = go.GetComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1920f, 1080f);
+        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+        return canvas;
     }
 
     private void EnsureStandaloneCanvas()

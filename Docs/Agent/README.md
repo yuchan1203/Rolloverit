@@ -7,10 +7,13 @@
 - 스테이지 데이터: `Assets/Resources/StageData/StageCatalog.asset`
 - 런타임 조립: `StageAssembler` → `StageBuilder`
 - 선택 화면 자동 생성: `StageSelectUI`
-- 현재 카탈로그 등록 스테이지: 1, 2, 3
-- 모듈 라이브러리: Straight 10 + UP 5 + Down 4 = 19개 에셋. `StageModuleLibrary.modules`에 빈 슬롯 3개가 있음
-- 전체 현황: `phase_3_status_report.md` (스냅샷. 카탈로그/모듈 수는 HEAD와 다를 수 있음)
-- 다음 실행 기준: `phase_4_implementation_plan.md`
+- 현재 카탈로그 등록 스테이지: 1, 2, 3, 4
+- 모듈 라이브러리: 연결 24개(Straight 10 + Tutorial 5 + UP 5 + Down 4) + 빈 슬롯 4개. 정확한 숫자는 에셋과 `phase_5_1_verification.md`를 본다
+- 전체 현황 스냅샷: `phase_3_status_report.md` (2026-08-15. 카탈로그/모듈/제품명은 HEAD와 다를 수 있음)
+- 현재 실행 기준: `phase_5_implementation_plan.md`
+- 5.1 검증 사실: `phase_5_1_verification.md`
+- 5.3 흐름 검증: `phase_5_3_verification.md`
+- Play Mode 스크린샷 아카이브: `verification/` (PNG는 로컬만, git 제외)
 - 작업 기록: `work_log.md`
 
 ## Unity CLI
@@ -23,8 +26,8 @@
 ## 작업 전 필수 확인
 
 1. `git status --short`로 사용자 씬/프리팹 편집을 확인한다.
-2. `phase_4_implementation_plan.md`의 범위와 열린 질문을 확인한다.
-3. `phase_3_status_report.md`의 남은 작업과 열린 질문을 확인한다.
+2. `phase_5_implementation_plan.md`의 범위와 열린 질문을 확인한다.
+3. `phase_5_1_verification.md`와 `phase_5_3_verification.md`의 라이브 사실을 확인한다. `phase_3_status_report.md`는 스냅샷이다.
 4. `code_review_2026-08-08.md`의 미해결 항목을 확인한다.
 5. `Docs/Archive/`의 경로·씬 구조·완료 상태를 현재 사실로 재사용하지 않는다.
 6. C# 검증은 프로젝트 Unity 버전의 배치 모드 또는 에디터 Console로 수행한다.
@@ -44,8 +47,11 @@
 ## 구현 기획과 현황
 
 - `phase_2_implementation_plan.md`: 수동 저장, 포기, 상점, 도전과제, 클리어 보상의 **당시 승인 기획**. 코드는 반영됐으나 문서 체크리스트와 Play Mode 인수는 별개다.
-- `phase_3_status_report.md`: 통합 현황 스냅샷. 숫자보다 현재 에셋과 `phase_4_implementation_plan.md`를 우선한다.
-- `phase_4_implementation_plan.md`: 막힘 수정(팝업, Shop/Achievements, Play 시 RectTransform 예외, 저장 토글)과 Phase 3 제품 질문(스테이지 수·플랫폼 등)의 **실행 기준**.
+- `phase_3_status_report.md`: 통합 현황 스냅샷(2026-08-15). 숫자보다 현재 에셋과 `phase_5_implementation_plan.md`를 우선한다.
+- `phase_4_implementation_plan.md`: 막힘 4개와 제품 질문의 **당시** 실행 기준. 현재 통과/실패는 `phase_5_1_verification.md` · `phase_5_3_verification.md`.
+- `phase_5_implementation_plan.md`: 파이프라인·문서·검증 Phase의 **현재 실행 기준**. 5.3으로 이 Phase는 닫힘.
+- `phase_5_1_verification.md`: 2026-08-21 라이브 검증 사실.
+- `phase_5_3_verification.md`: 2026-08-21 저장·포기·클리어·실제 팝업.
 
 ## 사용자 문서
 

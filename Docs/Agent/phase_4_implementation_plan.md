@@ -1,8 +1,8 @@
 # Roll Over It 2 — Phase 4 작업 지시서
 
 - 작성일: 2026-08-15
-- 갱신: 2026-08-15 (사용자 답 반영)
-- 상태: P4-1~4 코드 반영. Play Mode 인수는 사용자 로컬 에디터에서 확인할 것. P4-5/P4-6은 미답이라 구현하지 않음.
+- 갱신: 2026-08-15 (사용자 답 반영). 2026-08-21 Play 재검증은 `phase_5_1_verification.md` · `phase_5_3_verification.md`.
+- 상태: P4-1~4는 Phase 5.2/5.3에서 라이브 통과(저장 패널, 실제 클리어 팝업 포함). P4-5/P4-6은 미답이라 구현하지 않음. 파이프라인 Phase는 `phase_5_implementation_plan.md`에서 닫힘.
 - 대상 Unity: `6000.3.15f1`
 - 기준 커밋: `master` `1ac4a9b` (`또막힘 근데 UI실력 늘음 ㄷㄷ`)
 - 현황 스냅샷: `phase_3_status_report.md`. **모듈 수·카탈로그 수는 HEAD와 다를 수 있다. 구현 전에 에셋을 다시 센다.**
@@ -250,11 +250,11 @@ P4-1~4 완료 전:
 - [x] 코드: Shop/Achievements 컨트롤러를 RectTransform으로 바꾸고 Viewport를 RectMask2D로 교체
 - [x] 코드: 팝업 캔버스 sortingOrder 200, TMP 셰이더 채널, 생존 인스턴스만 구독
 - [x] 코드: Main SaveButton으로 SavePanel 토글, 기본 숨김, 씬 이름 하드코딩 없음
-- [ ] Main/Shop/Achievements/Stage Play 시 RectTransformEditor 예외가 반복되지 않는다 (사용자 Play 확인)
-- [ ] Shop: 제목, 골드, 카드 2개 (사용자 Play 확인)
-- [ ] Achievements: 제목, 카드 7개 (사용자 Play 확인)
-- [ ] 달성 시 팝업이 씬 전환 뒤에도 보인다 (사용자 Play 확인)
-- [ ] Main 저장 버튼으로 SavePanel 표시/숨김 (사용자 Play 확인)
+- [x] Main/Shop/Achievements/Stage Play 시 RectTransformEditor 예외가 반복되지 않는다 (2026-08-21 MCP Play)
+- [x] Shop: 제목, 골드, 카드 2개 (2026-08-21 MCP Play)
+- [x] Achievements: 제목, 카드 7개 (2026-08-21 MCP Play)
+- [x] 달성 시 팝업이 Overlay에 보인다. Shop 씬에서도 DDOL 인스턴스가 보인다 (2026-08-21 Phase 5.2 강제 ShowPopup). 실제 클리어 `first_clear`는 Phase 5.3 (`phase_5_3_verification.md`)
+- [x] Main 저장 버튼으로 SavePanel 표시/숨김 (2026-08-21 Phase 5.2, PersistentOverlayCanvas)
 - [x] Console에 새 CS 오류가 없다 (Unity `6000.3.15f1` 배치 컴파일)
 - [x] `work_log.md`에 항목이 있다
 - [x] 저장 버튼 설명이 `phase_2_editor_guide.md`와 맞다
@@ -266,7 +266,7 @@ P4-5~6 완료 전:
 
 ## 11. 문서 운영
 
-- 실행 기준: 이 파일
-- 큰 그림: `phase_3_status_report.md` (숫자보다 이 파일과 현재 에셋 우선). Phase 3 §8은 이 문서 §8로 이관했다.
+- 이 파일은 Phase 4 당시 실행 기준이다. **현재 실행 기준은 `phase_5_implementation_plan.md`.**
+- 큰 그림 스냅샷: `phase_3_status_report.md` (숫자보다 Phase 5 지시서와 현재 에셋 우선). Phase 3 §8은 이 문서 §8로 이관했다.
+- 2026-08-21 Play 재검증: `phase_5_1_verification.md`, `phase_5_3_verification.md`
 - 작업 기록: `Docs/Agent/work_log.md`
-- Phase 4가 끝나면 이 문서 상태를 “코드 반영, Play Mode 인수 ○/×”로 고친다

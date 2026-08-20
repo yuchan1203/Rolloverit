@@ -1,8 +1,10 @@
 # Roll Over It 2 — Phase 3 통합 현황 보고서
 
+> **스냅샷 날짜: 2026-08-15.** 카탈로그 3개·모듈 19개·제품명 ROI1 잔여 등은 이후 HEAD와 다르다. 현재 숫자와 Play 결과는 `phase_5_1_verification.md` · `phase_5_3_verification.md`, 실행 기준은 `phase_5_implementation_plan.md`.
+
 - 작성일: 2026-08-14 (원문)
 - 현재 워크스페이스에 맞춘 날짜: 2026-08-15
-- 상태: 조사 스냅샷. 구현 완료 선언이 아니다.
+- 상태: 조사 스냅샷. 구현 완료 선언이 아니다. 2026-08-21 이후 작업의 실행 기준이 아니다.
 - 기준 브랜치: `master` (`db8507a` refactor: restore local WIP from stash)
 - 원문 조사 기준이었던 커밋: `7448636` (GitHub 당시 master). 숫자는 현재 로컬 WIP에 맞게 고쳤다.
 - 원격에만 있는 관련 초안: PR #3 `#cursor/phase2-blocked-ui-fixes-feb4`, PR #4 `#cursor/phase3-status-report-feb4`, PR #5 `#cursor/product-decisions-feb4`. **현재 `master`에는 머지되어 있지 않다.**

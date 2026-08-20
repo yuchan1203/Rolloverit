@@ -1,6 +1,7 @@
 using System.Collections;
-using UnityEngine;
 using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
 
 // AchievementManager.OnAchievementUnlocked를 구독해 짧게 팝업을 띄우는 최소 구현.
 // MasterManager(DontDestroyOnLoad) 아래 두어 씬 전환 중에도 알림을 놓치지 않는다.
@@ -42,6 +43,7 @@ public class AchievementPopupUI : MonoBehaviour
     void Start()
     {
         Subscribe();
+        HideVisuals();
     }
 
     void OnDestroy()
@@ -67,11 +69,15 @@ public class AchievementPopupUI : MonoBehaviour
 
     private void ShowPopup(AchievementData achievement)
     {
-        if (popupRoot == null) return;
+        if (achievement == null || popupRoot == null) return;
+
+        if (!gameObject.activeSelf)
+            gameObject.SetActive(true);
 
         if (titleText != null) titleText.text = achievement.title;
         if (descriptionText != null) descriptionText.text = achievement.description;
         popupRoot.SetActive(true);
+        SetRaycasterEnabled(true);
 
         if (hideRoutine != null) StopCoroutine(hideRoutine);
         hideRoutine = StartCoroutine(HideAfterDelay());
@@ -80,6 +86,20 @@ public class AchievementPopupUI : MonoBehaviour
     private IEnumerator HideAfterDelay()
     {
         yield return new WaitForSeconds(displayDuration);
+        HideVisuals();
+    }
+
+    private void HideVisuals()
+    {
         if (popupRoot != null) popupRoot.SetActive(false);
+        SetRaycasterEnabled(false);
+        if (gameObject.activeSelf)
+            gameObject.SetActive(false);
+    }
+
+    private void SetRaycasterEnabled(bool raycastsEnabled)
+    {
+        GraphicRaycaster raycaster = GetComponent<GraphicRaycaster>();
+        if (raycaster != null) raycaster.enabled = raycastsEnabled;
     }
 }

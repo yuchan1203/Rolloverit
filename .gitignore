@@ -227,6 +227,9 @@ x86/
 !/[Pp]ackages/manifest.json
 !/[Pp]ackages/packages-lock.json
 
+# Play Mode verification screenshots (local archive only)
+/Docs/Agent/verification/**/*.png
+
 # Publish Web Output
 *.[Pp]ublish.xml
 

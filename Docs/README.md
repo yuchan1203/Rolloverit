@@ -6,7 +6,7 @@
 - `Agent/`: 코드 구조, 현황 보고서, 리뷰, 작업 기록
 - `Archive/`: 이전 구조·완료된 마일스톤·현재 자산과 맞지 않는 과거 문서
 
-현재 전체 현황은 `Agent/phase_3_status_report.md`, 다음 작업의 실행 기준은 `Agent/phase_4_implementation_plan.md`를 읽으세요. 작업이 끝날 때마다 `Agent/work_log.md`에 한 항목을 추가합니다.
+현재 실행 기준은 `Agent/phase_5_implementation_plan.md`입니다. 파이프라인 Phase는 5.3에서 닫혔습니다. 라이브 사실은 `Agent/phase_5_1_verification.md`와 `Agent/phase_5_3_verification.md`입니다. Overlay PNG는 `Agent/verification/`에 로컬 보관하며 git에는 넣지 않습니다. 2026-08-15 스냅샷은 `Agent/phase_3_status_report.md`에 남아 있으며 카탈로그 수 등이 HEAD와 다를 수 있습니다. 작업이 끝날 때마다 `Agent/work_log.md`에 한 항목을 추가합니다.
 
 현재 에디터 가이드:
 
