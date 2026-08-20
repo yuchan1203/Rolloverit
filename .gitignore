@@ -222,6 +222,11 @@ x86/
 *.nuget.props
 *.nuget.targets
 
+# Unity UPM manifests. The NuGet rule above also matches Unity's Packages/.
+!/[Pp]ackages/
+!/[Pp]ackages/manifest.json
+!/[Pp]ackages/packages-lock.json
+
 # Publish Web Output
 *.[Pp]ublish.xml
 

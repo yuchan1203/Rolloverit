@@ -14,6 +14,8 @@ Treat `Docs/Archive/` as historical evidence only. Do not implement from an arch
 
 Preserve uncommitted Unity scene and prefab edits. Validate C# through Unity `6000.3.15f1`; a generic `dotnet build` is not authoritative for this project.
 
+When a Unity Editor is open for this project and `unity status` shows state `ready`, drive scenes, GameObjects, prefabs, and assets with `unity command` (or the Unity MCP server) instead of hand-editing YAML. Project MCP config is `.cursor/mcp.json`. The CLI skill is `.cursor/rules/unity-cli.mdc`.
+
 ## Work log
 
 When a task that changes the project is finished, append one entry to `Docs/Agent/work_log.md` in the same change set. Do not rewrite older entries. Follow the template at the top of that file.

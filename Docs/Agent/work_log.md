@@ -91,3 +91,10 @@
 - 한 일: Main `SaveButton`을 `saveLoadButton`에 연결. 클릭 시 SavePanel만 토글하고 버튼은 끄지 않음. 패널 기본 숨김. 패널을 MasterManager 팝업 캔버스로 옮겨 다른 씬에서 칸만 연결해도 같은 API를 쓰게 함. 씬 이름 하드코딩 없음
 - 결과: 검증 메뉴에서 Main 버튼 연결과 SavePanel 숨김 확인. Play Mode 토글은 사용자 확인 필요. Shop/Achievements에 저장 버튼은 만들지 않음
 - 관련: Phase 4 P4-4
+
+## 2026-08-21 — Unity CLI 에이전트 워크플로우 연결
+
+- 범위: `.gitignore`, `Packages/manifest.json`, `Packages/packages-lock.json`, `.cursor/mcp.json`, `.cursor/rules/unity-cli.mdc`, `AGENTS.md`, `Docs/Agent/README.md`
+- 한 일: NuGet `Packages` 무시 규칙을 피해 UPM 매니페스트를 추적하게 함. Cursor 프로젝트 MCP와 Unity CLI 규칙을 넣고, 열린 에디터는 `unity command`로 다루도록 에이전트 안내를 보강함
+- 결과: CLI `1.0.0-beta.5`, 에디터 `6000.3.15f1` Pipeline `ready`, `unity command editor_status` 성공. 이 세션의 MCP 도구 목록에는 `unity`가 아직 없음(Cursor MCP 토글/창 재로드 필요). Build Profile 수정은 포함하지 않음
+- 관련: Unity CLI + `com.unity.pipeline` 0.5.0-exp.1

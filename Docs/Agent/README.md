@@ -13,6 +13,13 @@
 - 다음 실행 기준: `phase_4_implementation_plan.md`
 - 작업 기록: `work_log.md`
 
+## Unity CLI
+
+- 로컬 CLI: `unity` (`1.0.0-beta.5` 기준). 프로젝트 에디터는 `6000.3.15f1`.
+- 라이브 제어: 에디터가 이 프로젝트를 연 상태에서 `unity status`가 `ready`여야 한다. 그다음 `unity command`로 씬·오브젝트·Play Mode를 다룬다. 열린 에디터가 있으면 `.unity`/`.prefab` YAML을 직접 고치지 않는다.
+- Cursor MCP: `.cursor/mcp.json`의 `unity` 서버 (`unity mcp --project-path <이 프로젝트>`). 도구가 안 보이면 Cursor Settings → MCP에서 서버를 켠 뒤 창을 다시 로드한다.
+- Pipeline 패키지: `com.unity.pipeline` (UPM). 매니페스트는 `Packages/manifest.json`.
+
 ## 작업 전 필수 확인
 
 1. `git status --short`로 사용자 씬/프리팹 편집을 확인한다.

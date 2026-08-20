@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "unity": {
+      "command": "unity",
+      "args": [
+        "mcp",
+        "--project-path",
+        "C:\\Users\\USER\\Desktop\\Unity\\01. Unity_Project_Files\\Roll_Over_It_2"
+      ]
+    }
+  }
+}
