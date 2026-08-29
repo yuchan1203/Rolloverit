@@ -7,27 +7,29 @@
 - 스테이지 데이터: `Assets/Resources/StageData/StageCatalog.asset`
 - 런타임 조립: `StageAssembler` → `StageBuilder`
 - 선택 화면 자동 생성: `StageSelectUI`
-- 현재 카탈로그 등록 스테이지: 1, 2, 3, 4
+- 현재 카탈로그 등록 스테이지: 라이브 에디터 기준 1–10. 작업 트리 미커밋일 수 있음. 이 숫자만으로 커밋하지 않는다
 - 모듈 라이브러리: 연결 24개(Straight 10 + Tutorial 5 + UP 5 + Down 4) + 빈 슬롯 4개. 정확한 숫자는 에셋과 `phase_5_1_verification.md`를 본다
 - 전체 현황 스냅샷: `phase_3_status_report.md` (2026-08-15. 카탈로그/모듈/제품명은 HEAD와 다를 수 있음)
-- 현재 실행 기준: `phase_5_implementation_plan.md`
+- 운영 체크리스트: `pipeline.md`
+- 닫힌 검증 Phase: `phase_5_implementation_plan.md` (5.3)
 - 5.1 검증 사실: `phase_5_1_verification.md`
 - 5.3 흐름 검증: `phase_5_3_verification.md`
 - Play Mode 스크린샷 아카이브: `verification/` (PNG는 로컬만, git 제외)
 - 작업 기록: `work_log.md`
+- 계정 연동 계약: `BluepixelSaveIntegration/` (`api-contract.md`, `game-client-common.md`, `roi2-save-data.md`)
 
 ## Unity CLI
 
-- 로컬 CLI: `unity` (`1.0.0-beta.5` 기준). 프로젝트 에디터는 `6000.3.15f1`.
+- 로컬 CLI: `unity` (`1.0.0-beta.6` 기준, 2026-08-29). 프로젝트 에디터는 `6000.3.15f1`.
 - 라이브 제어: 에디터가 이 프로젝트를 연 상태에서 `unity status`가 `ready`여야 한다. 그다음 `unity command`로 씬·오브젝트·Play Mode를 다룬다. 열린 에디터가 있으면 `.unity`/`.prefab` YAML을 직접 고치지 않는다.
 - Cursor MCP: `.cursor/mcp.json`의 `unity` 서버 (`unity mcp --project-path <이 프로젝트>`). 도구가 안 보이면 Cursor Settings → MCP에서 서버를 켠 뒤 창을 다시 로드한다.
 - Pipeline 패키지: `com.unity.pipeline` (UPM). 매니페스트는 `Packages/manifest.json`.
 
 ## 작업 전 필수 확인
 
-1. `git status --short`로 사용자 씬/프리팹 편집을 확인한다.
-2. `phase_5_implementation_plan.md`의 범위와 열린 질문을 확인한다.
-3. `phase_5_1_verification.md`와 `phase_5_3_verification.md`의 라이브 사실을 확인한다. `phase_3_status_report.md`는 스냅샷이다.
+1. `pipeline.md`의 시작 체크리스트(Git, MCP, 열린 에디터)를 따른다.
+2. `git status --short`로 사용자 씬/프리팹/Stage 에셋 편집을 확인한다. 덮어쓰지 않는다.
+3. `phase_5_1_verification.md`와 `phase_5_3_verification.md`의 라이브 사실을 확인한다. `phase_5_implementation_plan.md`는 닫힌 검증 Phase다. `phase_3_status_report.md`는 스냅샷이다.
 4. `code_review_2026-08-08.md`의 미해결 항목을 확인한다.
 5. `Docs/Archive/`의 경로·씬 구조·완료 상태를 현재 사실로 재사용하지 않는다.
 6. C# 검증은 프로젝트 Unity 버전의 배치 모드 또는 에디터 Console로 수행한다.
@@ -47,9 +49,10 @@
 ## 구현 기획과 현황
 
 - `phase_2_implementation_plan.md`: 수동 저장, 포기, 상점, 도전과제, 클리어 보상의 **당시 승인 기획**. 코드는 반영됐으나 문서 체크리스트와 Play Mode 인수는 별개다.
-- `phase_3_status_report.md`: 통합 현황 스냅샷(2026-08-15). 숫자보다 현재 에셋과 `phase_5_implementation_plan.md`를 우선한다.
+- `pipeline.md`: MCP·CLI·Git·폴더 맵. **일상 운영 기준**.
+- `phase_3_status_report.md`: 통합 현황 스냅샷(2026-08-15). 숫자보다 현재 에셋과 `pipeline.md`를 우선한다.
 - `phase_4_implementation_plan.md`: 막힘 4개와 제품 질문의 **당시** 실행 기준. 현재 통과/실패는 `phase_5_1_verification.md` · `phase_5_3_verification.md`.
-- `phase_5_implementation_plan.md`: 파이프라인·문서·검증 Phase의 **현재 실행 기준**. 5.3으로 이 Phase는 닫힘.
+- `phase_5_implementation_plan.md`: 파이프라인·문서·검증 Phase. 5.3으로 닫힘. 다시 열지 않는다.
 - `phase_5_1_verification.md`: 2026-08-21 라이브 검증 사실.
 - `phase_5_3_verification.md`: 2026-08-21 저장·포기·클리어·실제 팝업.
 

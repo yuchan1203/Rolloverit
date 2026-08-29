@@ -230,6 +230,14 @@ x86/
 # Play Mode verification screenshots (local archive only)
 /Docs/Agent/verification/**/*.png
 
+# Unity Performance Testing generated run info (local editor)
+/Assets/Resources/PerformanceTestRunInfo.json
+/Assets/Resources/PerformanceTestRunInfo.json.meta
+
+# Local Supabase URL/anon key (never commit)
+/Assets/Resources/Settings/SupabaseConfig.asset
+/Assets/Resources/Settings/SupabaseConfig.asset.meta
+
 # Publish Web Output
 *.[Pp]ublish.xml
 

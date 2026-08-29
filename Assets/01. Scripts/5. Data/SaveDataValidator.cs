@@ -50,6 +50,7 @@ public static class SaveDataValidator
         candidate.unlockedAchievementIds = DistinctNonEmpty(candidate.unlockedAchievementIds);
         candidate.stageStars ??= new List<StageStarRecord>();
         candidate.selectedSkinId ??= string.Empty;
+        if (candidate.clientUpdatedAt < 0) candidate.clientUpdatedAt = 0;
 
         var stageNumbers = new HashSet<int>();
         foreach (StageStarRecord record in candidate.stageStars)

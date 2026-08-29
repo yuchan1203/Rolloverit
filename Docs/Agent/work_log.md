@@ -133,3 +133,24 @@
 - 한 일: `Docs/Agent/verification/**/*.png`를 무시하고, 로컬 아카이브만 유지하도록 문서를 맞춤
 - 결과: PNG는 작업 트리에 남고 커밋 대상에서 빠짐. 빌드 프로파일 dirty는 계속 제외
 - 관련: Phase 5 커밋
+
+## 2026-08-29 — 개발 파이프라인 문서 고정 (계정 기능 착수 전)
+
+- 범위: `.gitignore`, `Docs/Agent/pipeline.md`, 인덱스(`AGENTS.md`, `Docs/README.md`, `Docs/Agent/README.md`, `Docs/User/README.md`, `Docs/Archive/README.md`). 게임플레이 코드·씬·프리팹·Stage 에셋은 변경하지 않음
+- 한 일: `origin/master`와 HEAD `e711ce5`가 `0 0`임을 확인. MCP `editor_status` `ready`, Unity `6000.3.15f1`, CLI `1.0.0-beta.6`. 라이브 카탈로그 1–10을 운영 문서에 적되 Stage 5–10은 커밋하지 않음. `PerformanceTestRunInfo.json`을 gitignore하고 인덱스에서만 제거(디스크 파일 유지). 일상 운영 기준을 `pipeline.md`로 고정하고 Phase 5는 닫힌 채로 둠
+- 결과: 계정/서버 저장은 구현하지 않음. `stash@{0}`와 빌드 프로파일 dirty는 손대지 않음. 다음 단계는 사용자가 공유할 계정 기능 MD
+- 관련: 파이프라인 정리. 초안 PR #3/#4/#5는 계속 미머지
+
+## 2026-08-29 — bluepixel 계정 연동 (목 + newer-wins)
+
+- 범위: `SaveData.clientUpdatedAt`, `PlayerDataManager` PlayerPrefs, `Assets/01. Scripts/7. Network/`, `AccountPanelUI`, `Docs/Agent/BluepixelSaveIntegration/`, `pipeline.md`, User 가이드. Stage 에셋·씬 YAML은 변경하지 않음
+- 한 일: `game_id=roll_over_it_2`, 게스트 로컬 저장, Main 저장 패널 옆 로그인(회원가입 없음), Mock 백엔드, `CloudConflictResolver` newer-wins. §5 URL/키 없어 실 Supabase 연동 테스트는 보류. Edit Mode 검증 9개 통과
+- 결과: 잘못된 비밀번호 메시지·목 로그인·로컬 Prefs 확인. 실계정은 bluepixel §5 완료 후
+- 관련: `api-contract.md` §5 미기입. stash·빌드 프로파일·Stage 5–10 미커밋 유지
+
+## 2026-08-29 — 백엔드 에이전트 인수 문서
+
+- 범위: `Docs/Agent/BluepixelSaveIntegration/backend-agent.md`
+- 한 일: 웹 백엔드 에이전트가 Unity 저장소 없이 `game_saves`·RLS·`roll_over_it_2`를 맞출 수 있게 한 파일로 정리
+- 결과: 인수서는 `backend-agent.md`. Stage 에셋과 빌드 프로파일은 이 커밋에 넣지 않음
+- 관련: bluepixel §5·테이블 완료 대기

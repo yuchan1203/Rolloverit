@@ -21,7 +21,9 @@ public static class Phase2EditModeTests
             TestLifetimeGoldAchievementProgress();
             TestStageInputBlock();
             TestCurrentContentIds();
-            Debug.Log("[Phase 2 Tests] 통과: 7개 Edit Mode 검증.");
+            TestCloudConflictResolver();
+            TestDefaultProgressAndTieWindow();
+            Debug.Log("[Phase 2 Tests] 통과: 9개 Edit Mode 검증.");
         }
         finally
         {
@@ -145,6 +147,30 @@ public static class Phase2EditModeTests
         var stageNumbers = new HashSet<int>();
         foreach (StageDefinition definition in catalog.definitions)
             Require(definition != null && StageProgression.IsValidStage(definition.stageNumber) && stageNumbers.Add(definition.stageNumber), "현재 StageCatalog에 비어 있거나 중복된 정의가 있습니다.");
+    }
+
+    private static void TestCloudConflictResolver()
+    {
+        Require(CloudConflictResolver.Resolve(true, 0, null) == CloudConflictDecision.NoOp, "기본값 로컬은 클라우드 행이 없으면 업로드하지 않아야 합니다.");
+        Require(CloudConflictResolver.Resolve(false, 1000, null) == CloudConflictDecision.UploadLocal, "실데이터 로컬은 클라우드 행이 없으면 업로드해야 합니다.");
+
+        var cloud = new CloudSaveRow { SaveJson = "{}", UpdatedAtUnixMs = 5_000 };
+        Require(CloudConflictResolver.Resolve(true, 0, cloud) == CloudConflictDecision.ApplyCloud, "로컬 기본값이면 클라우드로 기기를 덮어야 합니다.");
+        Require(CloudConflictResolver.Resolve(false, 7_000, cloud) == CloudConflictDecision.UploadLocal, "로컬이 더 새로우면 업로드해야 합니다.");
+        Require(CloudConflictResolver.Resolve(false, 3_000, cloud) == CloudConflictDecision.ApplyCloud, "클라우드가 더 새로우면 기기를 덮어야 합니다.");
+        Require(CloudConflictResolver.Resolve(false, 5_500, cloud) == CloudConflictDecision.NoOp, "1초 이내 차이는 동점이어야 합니다.");
+        Require(CloudGameIds.RollOverIt2 == "roll_over_it_2", "game_id 문자열이 계약과 다릅니다.");
+    }
+
+    private static void TestDefaultProgressAndTieWindow()
+    {
+        var empty = new SaveData();
+        Require(SaveProgressRules.IsDefaultProgress(empty), "빈 SaveData는 기본값이어야 합니다.");
+        empty.gold = 1;
+        Require(!SaveProgressRules.IsDefaultProgress(empty), "골드가 있으면 기본값이 아닙니다.");
+        Require(SaveProgressRules.TieWindowMs == 1000, "동점 창은 1000ms여야 합니다.");
+        Require(CloudJson.TryParseUtcMs("2026-08-29T00:00:00Z", out long ms), "updated_at 파싱에 실패했습니다.");
+        Require(ms == new DateTimeOffset(2026, 8, 29, 0, 0, 0, TimeSpan.Zero).ToUnixTimeMilliseconds(), "updated_at UTC 밀리초 변환이 올바르지 않습니다.");
     }
 
     private static PlayerDataManager CreatePlayerDataManager()

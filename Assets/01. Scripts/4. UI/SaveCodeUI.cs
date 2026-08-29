@@ -33,6 +33,7 @@ public class SaveCodeUI : MonoBehaviour
         if (!show) return;
 
         AttachToPersistentHost();
+        GetComponent<AccountPanelUI>()?.EnsureBuilt();
         if (loadConfirmPanel != null) loadConfirmPanel.SetActive(false);
     }
 
@@ -45,13 +46,20 @@ public class SaveCodeUI : MonoBehaviour
         }
 
         Instance = this;
+        if (GetComponent<AccountPanelUI>() == null)
+            gameObject.AddComponent<AccountPanelUI>();
     }
 
     private void Start()
     {
+        if (GetComponent<AccountPanelUI>() == null)
+            gameObject.AddComponent<AccountPanelUI>();
+
         AttachToPersistentHost();
         if (saveCodeOutputInput != null) saveCodeOutputInput.readOnly = true;
         if (loadConfirmPanel != null) loadConfirmPanel.SetActive(false);
+        if (feedbackText != null && feedbackText.text.Contains("게임을 닫으면"))
+            feedbackText.text = "진행은 이 기기에 저장됩니다. 클라우드는 로그인 후 사용합니다.";
         if (PlayerDataManager.Instance != null) PlayerDataManager.Instance.OnDataChanged += Refresh;
         Refresh();
     }

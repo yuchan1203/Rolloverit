@@ -22,6 +22,11 @@ public class SaveData
     public List<StageStarRecord> stageStars;
     public List<string> unlockedAchievementIds;
 
+    /// <summary>
+    /// UTC 밀리초. 한 번도 실데이터가 없으면 0. JsonUtility가 구버전 JSON에서 빠지면 0이다.
+    /// </summary>
+    public long clientUpdatedAt;
+
     public SaveData()
     {
         ownedSkinIds = new List<string>();
