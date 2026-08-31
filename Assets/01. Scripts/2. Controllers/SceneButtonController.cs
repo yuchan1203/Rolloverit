@@ -66,6 +66,7 @@ public class SceneButtonController : MonoBehaviour
     private static void OpenScene(string sceneName)
     {
         AudioManager.Instance?.PlayClickSound();
+        SaveCodeUI.Resolve()?.HidePanel();
         SceneManager.LoadScene(sceneName);
     }
 }

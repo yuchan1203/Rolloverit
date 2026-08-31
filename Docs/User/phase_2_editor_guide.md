@@ -106,7 +106,7 @@ Main의 `SaveButton`은 `SceneButtonController.saveLoadButton`에 연결되어 �
 
 Play를 시작하면 SavePanel은 `MasterManager` 아래 `PersistentOverlayCanvas`(항상 켜진 Overlay, sorting 150)로 옮겨집니다. 도전과제 팝업 캔버스(`AchievementPopupCanvas`, sorting 200)와는 분리되어 있습니다. 팝업 캔버스는 평소 꺼져 있고, 알림을 띄울 때만 켜집니다.
 
-다른 씬에도 같은 칸에 버튼을 연결하면 같은 패널을 토글합니다. 지금은 Main에만 버튼을 두었습니다.
+상점·도전과제·스테이지 선택처럼 Main이 아닌 화면으로 넘어가면 저장 패널과 불러오기 확인창은 자동으로 닫힙니다. 다른 씬에도 같은 칸에 버튼을 연결하면 같은 패널을 토글합니다. 지금은 Main에만 버튼을 두었습니다.
 
 ### 저장
 

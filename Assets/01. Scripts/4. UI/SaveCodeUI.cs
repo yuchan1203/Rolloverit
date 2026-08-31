@@ -1,5 +1,6 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 public class SaveCodeUI : MonoBehaviour
@@ -18,6 +19,7 @@ public class SaveCodeUI : MonoBehaviour
 
     private GameObject PanelRoot => panelRoot != null ? panelRoot : gameObject;
     private bool attachedToPersistentHost;
+    private bool subscribedToSceneLoaded;
 
     public static SaveCodeUI Resolve()
     {
@@ -29,12 +31,22 @@ public class SaveCodeUI : MonoBehaviour
     {
         GameObject root = PanelRoot;
         bool show = !root.activeSelf;
-        root.SetActive(show);
-        if (!show) return;
+        if (!show)
+        {
+            HidePanel();
+            return;
+        }
 
+        root.SetActive(true);
         AttachToPersistentHost();
         GetComponent<AccountPanelUI>()?.EnsureBuilt();
         if (loadConfirmPanel != null) loadConfirmPanel.SetActive(false);
+    }
+
+    public void HidePanel()
+    {
+        if (loadConfirmPanel != null) loadConfirmPanel.SetActive(false);
+        PanelRoot.SetActive(false);
     }
 
     private void Awake()
@@ -75,6 +87,11 @@ public class SaveCodeUI : MonoBehaviour
     private void OnDestroy()
     {
         if (PlayerDataManager.Instance != null) PlayerDataManager.Instance.OnDataChanged -= Refresh;
+        if (subscribedToSceneLoaded)
+        {
+            SceneManager.sceneLoaded -= HandleSceneLoaded;
+            subscribedToSceneLoaded = false;
+        }
         if (Instance == this) Instance = null;
     }
 
@@ -91,6 +108,7 @@ public class SaveCodeUI : MonoBehaviour
             if (loadConfirmPanel != null)
                 loadConfirmPanel.transform.SetParent(transform, false);
             attachedToPersistentHost = true;
+            SubscribeSceneLoaded();
             return;
         }
 
@@ -101,6 +119,20 @@ public class SaveCodeUI : MonoBehaviour
             loadConfirmPanel.transform.SetParent(host.transform, false);
 
         attachedToPersistentHost = true;
+        SubscribeSceneLoaded();
+    }
+
+    private void SubscribeSceneLoaded()
+    {
+        if (subscribedToSceneLoaded) return;
+        SceneManager.sceneLoaded += HandleSceneLoaded;
+        subscribedToSceneLoaded = true;
+    }
+
+    private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        if (scene.name == GameSceneNames.Main) return;
+        HidePanel();
     }
 
     // AchievementPopupCanvas는 평소 꺼져 있으므로 저장 호스트로 쓰지 않는다.
