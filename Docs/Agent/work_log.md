@@ -168,3 +168,10 @@
 - 한 일: 점프 미니게임이 아닌 스테이지 공 점프에 넣었던 `<Keyboard>/numpad0` 바인딩을 지움. Jump는 다시 Space만
 - 결과: 라이브 에디터에서 Jump 바인딩이 `<Keyboard>/space`만 남음. 넘버패드 0 기본키는 Multitask 동작 A로 옮김
 - 관련: 빌드 프로파일 dirty·Stage 5–10 미커밋·`stash@{0}`는 손대지 않음
+
+## 2026-08-31 — WebGL 빌드 실패: 에디터 스크립트가 플레이어에 포함됨
+
+- 범위: `Assets/01. Scripts/6. Editor/*.cs` 8개. Stage 에셋·씬 YAML은 변경하지 않음
+- 한 일: 폴더 이름이 `6. Editor`라 Unity가 에디터 전용으로 보지 않아 `MenuItem` 등 플레이어 컴파일 오류가 났다. 8개 파일을 `#if UNITY_EDITOR`로 감쌈
+- 결과: 프로필 `Web - Desktop - Development` WebGL 빌드 `Succeeded`. 출력 `Build/WebGL-Development` (약 62MB)
+- 관련: 빌드 프로파일 dirty·Stage 5–10 미커밋·`stash@{0}`는 손대지 않음

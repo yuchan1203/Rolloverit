@@ -1,3 +1,4 @@
+#if UNITY_EDITOR
 using UnityEditor;
 using UnityEngine;
 
@@ -74,3 +75,4 @@ public static class ModuleCreationTool
         box.center = Vector3.zero;
     }
 }
+#endif

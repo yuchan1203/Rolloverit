@@ -1,3 +1,4 @@
+#if UNITY_EDITOR
 using TMPro;
 using System.Collections.Generic;
 using UnityEditor;
@@ -184,3 +185,4 @@ public static class KoreanTmpFontPolicyTool
         return invalidCount;
     }
 }
+#endif

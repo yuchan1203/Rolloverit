@@ -1,3 +1,4 @@
+#if UNITY_EDITOR
 using System;
 using System.Collections.Generic;
 using UnityEditor;
@@ -199,3 +200,4 @@ public static class Phase2EditModeTests
         if (!condition) throw new InvalidOperationException("[Phase 2 Tests] " + message);
     }
 }
+#endif

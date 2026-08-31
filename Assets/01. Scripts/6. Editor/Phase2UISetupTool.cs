@@ -1,3 +1,4 @@
+#if UNITY_EDITOR
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -952,3 +953,4 @@ public static class Phase2UISetupTool
             error($"{path}: SavePanel에 SaveCodeUI가 없습니다.");
     }
 }
+#endif

@@ -1,3 +1,4 @@
+#if UNITY_EDITOR
 using UnityEditor;
 using UnityEngine;
 
@@ -28,3 +29,4 @@ public static class SupabaseConfigTool
         Debug.Log("[Account] 빈 SupabaseConfig를 만들었습니다. URL과 anon key는 비밀 채널로만 채우세요. 이 에셋은 gitignore입니다.");
     }
 }
+#endif

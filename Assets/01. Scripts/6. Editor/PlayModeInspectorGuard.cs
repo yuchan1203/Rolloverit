@@ -1,3 +1,4 @@
+#if UNITY_EDITOR
 using UnityEditor;
 using UnityEngine;
 
@@ -20,3 +21,4 @@ static class PlayModeInspectorGuard
         Selection.objects = new Object[0];
     }
 }
+#endif

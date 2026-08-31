@@ -1,3 +1,4 @@
+#if UNITY_EDITOR
 using System.Text;
 using UnityEditor;
 using UnityEngine;
@@ -90,3 +91,4 @@ public static class StageModuleValidator
         return report.ToString();
     }
 }
+#endif
