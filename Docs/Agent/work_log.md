@@ -154,3 +154,17 @@
 - 한 일: 웹 백엔드 에이전트가 Unity 저장소 없이 `game_saves`·RLS·`roll_over_it_2`를 맞출 수 있게 한 파일로 정리
 - 결과: 인수서는 `backend-agent.md`. Stage 에셋과 빌드 프로파일은 이 커밋에 넣지 않음
 - 관련: bluepixel §5·테이블 완료 대기
+
+## 2026-08-31 — 오른손 점프 기본키, 저장 패널 자동 닫힘, 계정 UI 둥근 모서리
+
+- 범위: `PlayerControls.inputactions`, `SaveCodeUI.cs`, `SceneButtonController.cs`, `AccountPanelUI.cs`, `UiCornerStyle.cs`, `Phase2UISetupTool.cs`, `Docs/User/phase_2_editor_guide.md`. Stage 에셋·씬 YAML은 변경하지 않음
+- 한 일: Jump 기본 바인딩에 넘버패드 0을 추가(스페이스 유지). 상점·도전과제 등 Main이 아닌 씬으로 가면 저장/로드 패널을 닫음. 런타임 계정 패널·입력·버튼에 `ImageWithRoundedCorners`를 넣고 기존 SavePanel 반경(40/10)과 맞춤
+- 결과: Edit Mode 검증 9개 통과. Play Mode에서 저장 패널을 연 뒤 상점으로 이동하면 `SavePanel`/`LoadConfirmPanel`이 비활성. 계정 섹션에 둥근 모서리 컴포넌트 5개. 이 프로젝트에는 인게임 키 리바인드 UI가 없어 오른쪽 Shift는 Input Actions에서 다시 넣을 수 있음
+- 관련: 빌드 프로파일 dirty·Stage 5–10 미커밋·`stash@{0}`는 손대지 않음
+
+## 2026-08-31 — 스테이지 점프에서 넘버패드 0 바인딩 제거
+
+- 범위: `Assets/09. Input Actions/PlayerControls.inputactions`. 저장 패널·계정 둥근 모서리 코드는 유지. Stage 에셋·씬 YAML은 변경하지 않음
+- 한 일: 점프 미니게임이 아닌 스테이지 공 점프에 넣었던 `<Keyboard>/numpad0` 바인딩을 지움. Jump는 다시 Space만
+- 결과: 라이브 에디터에서 Jump 바인딩이 `<Keyboard>/space`만 남음. 넘버패드 0 기본키는 Multitask 동작 A로 옮김
+- 관련: 빌드 프로파일 dirty·Stage 5–10 미커밋·`stash@{0}`는 손대지 않음
