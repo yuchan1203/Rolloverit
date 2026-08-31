@@ -154,6 +154,7 @@ public static class Phase2UISetupTool
 
         GameObject root = CreateUiObject("SkinCard", null);
         root.AddComponent<Image>().color = GameTheme.Background;
+        UiCornerStyle.Apply(root, UiCornerStyle.PanelRadius);
         LayoutElement layout = root.AddComponent<LayoutElement>();
         layout.preferredHeight = 150f;
         SkinCardUI card = root.AddComponent<SkinCardUI>();
@@ -177,6 +178,7 @@ public static class Phase2UISetupTool
 
         GameObject root = CreateUiObject("AchievementCard", null);
         root.AddComponent<Image>().color = GameTheme.Background;
+        UiCornerStyle.Apply(root, UiCornerStyle.PanelRadius);
         LayoutElement layout = root.AddComponent<LayoutElement>();
         layout.preferredHeight = 150f;
         AchievementCardUI card = root.AddComponent<AchievementCardUI>();
@@ -291,6 +293,7 @@ public static class Phase2UISetupTool
             GameObject panel = CreateUiObject("SavePanel", canvas.transform);
             panel.AddComponent<Image>().color = new Color(GameTheme.Background.r, GameTheme.Background.g, GameTheme.Background.b, 0.94f);
             SetRect(panel.GetComponent<RectTransform>(), new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(260f, 230f), new Vector2(500f, 390f));
+            UiCornerStyle.Apply(panel, UiCornerStyle.PanelRadius);
             CreateText(panel.transform, "Save Title", "수동 저장", 27, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -30f), new Vector2(400f, 35f));
             TMP_InputField output = CreateInput(panel.transform, "SaveCodeOutputInput", true, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -90f), new Vector2(440f, 75f));
             TMP_InputField input = CreateInput(panel.transform, "LoadCodeInput", false, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -175f), new Vector2(440f, 75f));
@@ -357,6 +360,7 @@ public static class Phase2UISetupTool
         GameObject root = CreateUiObject("Phase2ClearResult", canvas.transform);
         root.AddComponent<Image>().color = new Color(GameTheme.Background.r, GameTheme.Background.g, GameTheme.Background.b, 0.95f);
         SetRect(root.GetComponent<RectTransform>(), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(620f, 430f));
+        UiCornerStyle.Apply(root, UiCornerStyle.PanelRadius);
         ClearSceneUI ui = root.AddComponent<ClearSceneUI>();
         TMP_Text title = CreateText(root.transform, "StageTitleText", "Stage N 클리어!", 42, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -55f), new Vector2(550f, 60f));
         TMP_Text earned = CreateText(root.transform, "EarnedGoldText", "+0 G", 32, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -130f), new Vector2(400f, 45f));
@@ -544,6 +548,7 @@ public static class Phase2UISetupTool
         GameObject box = CreateUiObject("ConfirmBox", panel.transform);
         box.AddComponent<Image>().color = GameTheme.Background;
         SetRect(box.GetComponent<RectTransform>(), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(560f, 260f));
+        UiCornerStyle.Apply(box, UiCornerStyle.PanelRadius);
         CreateText(box.transform, "Message", "현재 세션 진행 상황을 저장 코드로 교체할까요?", 24, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 45f), new Vector2(500f, 90f));
         confirm = CreateButton(box.transform, "ConfirmLoadButton", "불러오기", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(-120f, 40f), new Vector2(180f, 45f));
         cancel = CreateButton(box.transform, "CancelLoadButton", "취소", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(120f, 40f), new Vector2(180f, 45f));
@@ -558,6 +563,7 @@ public static class Phase2UISetupTool
         GameObject box = CreateUiObject("ConfirmBox", panel.transform);
         box.AddComponent<Image>().color = GameTheme.Background;
         SetRect(box.GetComponent<RectTransform>(), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(520f, 250f));
+        UiCornerStyle.Apply(box, UiCornerStyle.PanelRadius);
         CreateText(box.transform, "Message", "스테이지를 포기할까요?\n보상과 기록은 지급되지 않습니다.", 24, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 40f), new Vector2(480f, 100f));
         confirm = CreateButton(box.transform, "ConfirmGiveUpButton", "포기하기", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(-115f, 40f), new Vector2(180f, 45f));
         cancel = CreateButton(box.transform, "CancelGiveUpButton", "계속하기", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(115f, 40f), new Vector2(180f, 45f));
@@ -572,6 +578,7 @@ public static class Phase2UISetupTool
         input.lineType = TMP_InputField.LineType.MultiLineNewline;
         input.readOnly = readOnly;
         SetRect(root.GetComponent<RectTransform>(), anchorMin, anchorMax, position, size);
+        UiCornerStyle.Apply(root, UiCornerStyle.ControlRadius);
 
         GameObject textArea = CreateUiObject("Text Area", root.transform);
         SetStretch(textArea.GetComponent<RectTransform>(), new Vector2(10f, 8f));
@@ -595,6 +602,7 @@ public static class Phase2UISetupTool
         Button button = root.AddComponent<Button>();
         button.targetGraphic = image;
         SetRect(root.GetComponent<RectTransform>(), anchorMin, anchorMax, position, size);
+        UiCornerStyle.Apply(root, UiCornerStyle.ControlRadius);
         TMP_Text text = CreateText(root.transform, "Text", label, 18, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
         text.alignment = TextAlignmentOptions.Center;
         SetStretch(text.rectTransform, Vector2.zero);

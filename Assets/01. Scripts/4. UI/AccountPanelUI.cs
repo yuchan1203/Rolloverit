@@ -73,6 +73,7 @@ public class AccountPanelUI : MonoBehaviour
         rect.pivot = new Vector2(0f, 0.5f);
         rect.anchoredPosition = new Vector2(16f, 0f);
         rect.sizeDelta = new Vector2(400f, 390f);
+        UiCornerStyle.Apply(section, UiCornerStyle.PanelRadius);
 
         CreateLabel(section.transform, "AccountTitle", "계정", 22, new Vector2(0.5f, 1f), new Vector2(0f, -22f), new Vector2(360f, 28f), font);
         emailInput = CreateLineInput(section.transform, "AccountEmailInput", "이메일", false, new Vector2(0f, -70f), font);
@@ -154,6 +155,7 @@ public class AccountPanelUI : MonoBehaviour
         rect.anchorMax = new Vector2(0.5f, 1f);
         rect.anchoredPosition = position;
         rect.sizeDelta = new Vector2(360f, 42f);
+        UiCornerStyle.Apply(root, UiCornerStyle.ControlRadius);
 
         GameObject area = new GameObject("Text Area", typeof(RectTransform));
         area.transform.SetParent(root.transform, false);
@@ -207,6 +209,7 @@ public class AccountPanelUI : MonoBehaviour
         rect.anchorMax = new Vector2(0.5f, 0f);
         rect.anchoredPosition = position;
         rect.sizeDelta = new Vector2(140f, 40f);
+        UiCornerStyle.Apply(root, UiCornerStyle.ControlRadius);
         Button button = root.AddComponent<Button>();
         button.targetGraphic = image;
         TMP_Text text = CreateLabel(root.transform, "Text", label, 18, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, font);
