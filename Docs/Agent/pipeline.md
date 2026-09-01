@@ -2,7 +2,7 @@
 
 Phase가 닫혀도 이 파일을 쓴다. 계정 서버 연동 같은 제품 기능은 별도 MD가 온 뒤에만 착수한다.
 
-- 대상 Unity: `6000.3.15f1`
+- 대상 Unity: `6000.3.22f1`
 - 로컬 CLI: `unity` (`1.0.0-beta.6` 기준, 2026-08-29)
 - Pipeline 패키지: `com.unity.pipeline` `0.5.0-exp.1` (`Packages/manifest.json`)
 - Cursor MCP: `.cursor/mcp.json`의 `unity` 서버
@@ -19,7 +19,7 @@ Phase가 닫혀도 이 파일을 쓴다. 계정 서버 연동 같은 제품 기�
 
 열린 에디터가 `ready`이면 `.unity` / `.prefab` / `.asset` YAML을 직접 고치지 않는다. MCP 또는 `unity command`를 쓴다.
 
-C# 완료 기준은 Unity `6000.3.15f1` Console 또는 배치다. `dotnet build`만으로 완료를 쓰지 않는다.
+C# 완료 기준은 Unity `6000.3.22f1` Console 또는 배치다. `dotnet build`만으로 완료를 쓰지 않는다.
 
 초안 PR `#3` / `#4` / `#5`는 master에 머지하지 않는다. 빌드 프로파일 `Assets/13. Build Profiles/Web - Desktop - Development.asset`의 LF/CRLF dirty는 커밋·리셋하지 않는다.
 
@@ -67,6 +67,7 @@ Overlay UI 증거는 MCP `capture_game_view`의 `source=screen`만 쓴다. `scre
 ## 5. 문서
 
 - 운영: 이 파일
+- 자동 검증: `ci.md`
 - 닫힌 Phase 5: `phase_5_implementation_plan.md`. 라이브 기록은 `phase_5_1_verification.md`, `phase_5_3_verification.md`
 - 작업 기록: `work_log.md` (끝난 항목만 맨 아래에 추가, 지난 항목 수정 금지)
 - 에디터 수동 절차: `Docs/User/`
