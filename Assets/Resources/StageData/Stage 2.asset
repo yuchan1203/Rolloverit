@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: Stage 2
   m_EditorClassIdentifier: Assembly-CSharp::StageDefinition
   stageNumber: 2
-  moduleIds: 010000002e01000002000000030000000200000003000000
-  threeStarTimeOverride: 0
+  moduleIds: 01000000020000003001000002000000020000003101000002000000020000000200000002000000
+  threeStarTimeOverride: 50
   jumpBudgetSlack: 2
   baseGoldReward: 10
   firstClearBonus: 10
