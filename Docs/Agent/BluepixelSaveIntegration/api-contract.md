@@ -33,8 +33,8 @@ Roll Over It 2 전용 스키마는 이 계약에 넣지 않는다. 그 게임은
 - 인증 주체: **Supabase Auth**. bluepixel이 이미 쓰는 것과 **동일한 Supabase 프로젝트**.
 - 기본 가정: 이메일 + 비밀번호 (GoTrue password grant). **커스텀 인증 서버 없음.**
 - 게임은 **로그인만** 한다. 회원가입·비밀번호 재설정·이메일 확인 UI는 게임에 만들지 않는다. 계정은 bluepixel 웹에서 만든다.
-- 게임 클라이언트는 bluepixel과 **동일한 프로젝트 URL과 anon key**를 쓴다. 값은 이 문서 본문에 붙여 넣지 않는다. §5를 따른다.
-- 로그인 성공 시 access token + refresh token을 보관하고, DB 요청에는 해당 유저의 access token을 쓴다. anon key만으로 `game_saves`를 읽거나 쓰지 않는다.
+- 게임 클라이언트는 bluepixel과 **동일한 프로젝트 URL과 publishable/public API key**를 쓴다. 값은 이 문서 본문에 붙여 넣지 않는다. §5를 따른다.
+- Auth 로그인·갱신 요청에는 publishable/public API key를 `apikey`로만 보내고, DB 요청에는 해당 유저의 access token을 `Authorization: Bearer`로 쓴다. publishable key만으로 `game_saves`를 읽거나 쓰지 않는다.
 
 ### 1.1 Auth 제공자 확인 (계약 선행)
 
@@ -112,7 +112,7 @@ CREATE TRIGGER game_saves_set_updated_at
 
 ### 2.4 조회와 upsert
 
-- 조회: `GET /rest/v1/game_saves?select=*&game_id=eq.<game_id>`
+- 조회: `GET /rest/v1/game_saves?select=save_data,updated_at&game_id=eq.<game_id>&limit=1`
   - `user_id` 필터는 넣지 않아도 된다. RLS가 본인 행만 남긴다.
   - 결과는 0건 또는 1건.
 - 저장: `POST /rest/v1/game_saves` + `Prefer: resolution=merge-duplicates,return=representation`
@@ -197,14 +197,14 @@ bluepixel은 `save_data`를 해석하지 않는다. 비교에 쓰는 시각은 �
 
 ## 5. 실제 값 (채움 여부만 이 문서에 적는다)
 
-**anon key와 access token을 이 파일·git·작업 내역서·채팅 로그에 붙여 넣지 않는다.** anon key는 RLS 전제에서 클라이언트에 실리지만, 전달은 gitignore된 로컬 에셋·비밀 채널로 한다.
+**publishable/public API key와 access token을 이 파일·git·작업 내역서·채팅 로그에 붙여 넣지 않는다.** publishable key는 RLS 전제에서 클라이언트에 실리지만, 전달은 gitignore된 로컬 에셋·비밀 채널로 한다.
 
 bluepixel 에이전트가 확인한 뒤 아래를 채운다. URL은 공개 플레이스홀더로 두어도 된다. 키 원문은 “전달 완료 여부”만 적는다.
 
 | 항목 | 값 |
 |---|---|
 | Supabase 프로젝트 URL | `(미기입)` |
-| anon key | `(미전달 — 원문 금지. 게임 에이전트에게 비밀 채널로 전달했는지: 아니오)` |
+| publishable/public API key | `(미전달 — 원문 금지. 게임 에이전트에게 비밀 채널로 전달했는지: 아니오)` |
 | Auth 제공자 (이메일+비밀번호 여부) | `(미확인)` |
 | `user_id` FK 대상 | `(미기입 — 예상: auth.users)` |
 | `game_saves` 생성·RLS·트리거 완료 | `(미완료)` |
@@ -219,7 +219,7 @@ bluepixel 에이전트가 확인한 뒤 아래를 채운다. URL은 공개 플�
 
 ## 6. CORS (WebGL)
 
-Multitask 1 웹 배포 호스트는 **itch.io**다. 임베드 origin은 보통 `https://html-classic.itch.zone` 및 itch.io 하위 도메인이다. 에디터 테스트는 `http://localhost` 계열일 수 있다.
+두 게임의 현재 WebGL 검증 호스트는 **Unity Play**다. 실제 요청 origin을 확인해 CORS에 반영하며, 에디터 테스트는 `http://localhost` 계열일 수 있다.
 
 bluepixel 에이전트는 Supabase 프로젝트 Authentication → URL Configuration의 allowed redirect / additional CORS origins에 게임 WebGL origin을 넣는다. 빠진 origin에서 호출하면 브라우저가 막고, 게임은 네트워크 오류로 처리한다.
 

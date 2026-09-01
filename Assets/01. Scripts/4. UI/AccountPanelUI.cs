@@ -8,6 +8,7 @@ public class AccountPanelUI : MonoBehaviour
 
     [SerializeField] private TMP_InputField emailInput;
     [SerializeField] private TMP_InputField passwordInput;
+    [SerializeField] private Toggle rememberLoginToggle;
     [SerializeField] private Button loginButton;
     [SerializeField] private Button logoutButton;
     [SerializeField] private TMP_Text signedInText;
@@ -33,7 +34,8 @@ public class AccountPanelUI : MonoBehaviour
         if (CloudSaveService.Instance == null) return;
         string email = emailInput != null ? emailInput.text : string.Empty;
         string password = passwordInput != null ? passwordInput.text : string.Empty;
-        CloudSaveService.Instance.StartCoroutine(CloudSaveService.Instance.Login(email, password));
+        bool rememberLogin = rememberLoginToggle != null && rememberLoginToggle.isOn;
+        CloudSaveService.Instance.StartCoroutine(CloudSaveService.Instance.Login(email, password, rememberLogin));
     }
 
     public void OnLogoutClicked()
@@ -51,6 +53,8 @@ public class AccountPanelUI : MonoBehaviour
 
         if (emailInput == null) emailInput = FindInput(section, "AccountEmailInput");
         if (passwordInput == null) passwordInput = FindInput(section, "AccountPasswordInput");
+        if (rememberLoginToggle == null) rememberLoginToggle = FindToggle(section, "AccountRememberLoginToggle");
+        if (rememberLoginToggle == null) rememberLoginToggle = CreateRememberToggle(section, ResolveFont());
         if (loginButton == null) loginButton = FindButton(section, "AccountLoginButton");
         if (logoutButton == null) logoutButton = FindButton(section, "AccountLogoutButton");
         if (signedInText == null) signedInText = FindText(section, "AccountSignedInText");
@@ -78,6 +82,7 @@ public class AccountPanelUI : MonoBehaviour
         CreateLabel(section.transform, "AccountTitle", "계정", 22, new Vector2(0.5f, 1f), new Vector2(0f, -22f), new Vector2(360f, 28f), font);
         emailInput = CreateLineInput(section.transform, "AccountEmailInput", "이메일", false, new Vector2(0f, -70f), font);
         passwordInput = CreateLineInput(section.transform, "AccountPasswordInput", "비밀번호", true, new Vector2(0f, -125f), font);
+        rememberLoginToggle = CreateRememberToggle(section.transform, font);
         loginButton = CreateButton(section.transform, "AccountLoginButton", "로그인", new Vector2(-80f, 90f), font);
         logoutButton = CreateButton(section.transform, "AccountLogoutButton", "로그아웃", new Vector2(80f, 90f), font);
         signedInText = CreateLabel(section.transform, "AccountSignedInText", "로그인하지 않음", 16, new Vector2(0.5f, 0f), new Vector2(0f, 48f), new Vector2(360f, 28f), font);
@@ -105,6 +110,11 @@ public class AccountPanelUI : MonoBehaviour
         if (logoutButton != null) logoutButton.interactable = loggedIn;
         if (emailInput != null) emailInput.interactable = !loggedIn;
         if (passwordInput != null) passwordInput.interactable = !loggedIn;
+        if (rememberLoginToggle != null)
+        {
+            rememberLoginToggle.interactable = !loggedIn;
+            rememberLoginToggle.isOn = loggedIn && cloud != null && cloud.RememberLogin;
+        }
     }
 
     private TMP_FontAsset ResolveFont()
@@ -222,6 +232,46 @@ public class AccountPanelUI : MonoBehaviour
         return button;
     }
 
+    private static Toggle CreateRememberToggle(Transform parent, TMP_FontAsset font)
+    {
+        GameObject root = new GameObject("AccountRememberLoginToggle", typeof(RectTransform));
+        root.transform.SetParent(parent, false);
+        RectTransform rect = root.GetComponent<RectTransform>();
+        rect.anchorMin = new Vector2(0.5f, 1f);
+        rect.anchorMax = new Vector2(0.5f, 1f);
+        rect.anchoredPosition = new Vector2(-90f, -168f);
+        rect.sizeDelta = new Vector2(180f, 30f);
+
+        GameObject backgroundObject = new GameObject("Background", typeof(RectTransform), typeof(Image));
+        backgroundObject.transform.SetParent(root.transform, false);
+        RectTransform backgroundRect = backgroundObject.GetComponent<RectTransform>();
+        backgroundRect.anchorMin = new Vector2(0f, 0.5f);
+        backgroundRect.anchorMax = new Vector2(0f, 0.5f);
+        backgroundRect.anchoredPosition = new Vector2(12f, 0f);
+        backgroundRect.sizeDelta = new Vector2(22f, 22f);
+        Image backgroundImage = backgroundObject.GetComponent<Image>();
+        backgroundImage.color = GameTheme.Secondary;
+
+        GameObject checkObject = new GameObject("Checkmark", typeof(RectTransform), typeof(Image));
+        checkObject.transform.SetParent(backgroundObject.transform, false);
+        RectTransform checkRect = checkObject.GetComponent<RectTransform>();
+        checkRect.anchorMin = Vector2.zero;
+        checkRect.anchorMax = Vector2.one;
+        checkRect.offsetMin = new Vector2(4f, 4f);
+        checkRect.offsetMax = new Vector2(-4f, -4f);
+        Image checkImage = checkObject.GetComponent<Image>();
+        checkImage.color = GameTheme.Primary;
+
+        TMP_Text label = CreateLabel(root.transform, "Label", "로그인 유지", 15, new Vector2(0f, 0.5f), new Vector2(32f, 0f), new Vector2(140f, 28f), font);
+        label.alignment = TextAlignmentOptions.MidlineLeft;
+
+        Toggle toggle = root.AddComponent<Toggle>();
+        toggle.targetGraphic = backgroundImage;
+        toggle.graphic = checkImage;
+        toggle.isOn = false;
+        return toggle;
+    }
+
     private static void Bind(Button button, UnityEngine.Events.UnityAction action)
     {
         if (button == null) return;
@@ -239,6 +289,12 @@ public class AccountPanelUI : MonoBehaviour
     {
         Transform child = root.Find(name);
         return child != null ? child.GetComponent<Button>() : null;
+    }
+
+    private static Toggle FindToggle(Transform root, string name)
+    {
+        Transform child = root.Find(name);
+        return child != null ? child.GetComponent<Toggle>() : null;
     }
 
     private static TMP_Text FindText(Transform root, string name)

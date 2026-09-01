@@ -50,4 +50,4 @@ bluepixel은 이 JSON을 해석하지 않는다.
 
 ## 실연동
 
-[`api-contract.md`](api-contract.md) §5가 채워지고 `game_saves` RLS가 끝나기 전에는 Mock만 쓴다. URL/anon key는 `Assets/Resources/Settings/SupabaseConfig.asset`(gitignore)에만 둔다.
+[`api-contract.md`](api-contract.md) §5가 채워지고 `game_saves` RLS가 끝나기 전에는 Mock만 쓴다. URL/publishable public API key는 `Assets/Resources/Settings/SupabaseConfig.asset`(gitignore)에만 둔다.

@@ -14,7 +14,7 @@ Roll Over It 2는 이 공통 규칙 + 계약서의 `game_id = roll_over_it_2`만
 
 - 코드를 작성한 뒤 로그인·저장·불러오기를 실제로 확인하고 한국어로 보고한다.
 - `api-contract.md` §5가 비어 있어도 **목으로 UI와 충돌 알고리즘은 진행해도 된다.** 실 URL/키 연동 테스트만 보류한다.
-- 비밀값(anon key, 토큰, 비밀번호)을 git·작업 내역서·스크린샷 파일명에 넣지 않는다.
+- 비밀값(토큰·비밀번호)을 git·작업 내역서·스크린샷 파일명에 넣지 않는다. publishable/public API key는 공개 클라이언트 값이지만 원문은 문서에 기록하지 않는다.
 
 ---
 
@@ -36,10 +36,9 @@ Roll Over It 2는 이 공통 규칙 + 계약서의 `game_id = roll_over_it_2`만
 
 공통 헤더:
 
-- `apikey: <anon key>`
-- `Authorization: Bearer <anon key 또는 유저 access token>`
-  - Auth 로그인 요청: anon key
-  - `game_saves` 요청: **유저 access token**
+- `apikey: <publishable/public API key>`
+- Auth 로그인·갱신 요청: `apikey`만 사용하며 publishable key를 `Authorization: Bearer`로 보내지 않는다.
+- `game_saves` 요청: `apikey: <publishable/public API key>` + `Authorization: Bearer <유저 access token>`
 - `Content-Type: application/json`
 - `Accept: application/json`
 
@@ -50,14 +49,14 @@ Roll Over It 2는 이 공통 규칙 + 계약서의 `game_id = roll_over_it_2`만
 | 로그인 | `POST /auth/v1/token?grant_type=password` body `{ "email", "password" }` |
 | 토큰 갱신 | `POST /auth/v1/token?grant_type=refresh_token` body `{ "refresh_token" }` |
 | 로그아웃 (선택) | `POST /auth/v1/logout` 유저 Bearer |
-| 세이브 조회 | `GET /rest/v1/game_saves?select=*&game_id=eq.<game_id>` |
+| 세이브 조회 | `GET /rest/v1/game_saves?select=save_data,updated_at&game_id=eq.<game_id>&limit=1` |
 | 세이브 upsert | `POST /rest/v1/game_saves?on_conflict=user_id,game_id` + `Prefer: resolution=merge-duplicates,return=representation` |
 
 upsert body에는 `game_id`와 `save_data`만 넣는다. `user_id`·`updated_at`은 넣지 않는다.
 
 ### 2.2 설정 값 보관
 
-프로젝트 URL과 anon key는 **gitignore된 ScriptableObject 또는 로컬 전용 설정**에 둔다. 저장소에 커밋하지 않는다. 에디터에서만 채운 에셋이 빌드에 포함되어야 WebGL이 동작한다. 포함 방식(Resources vs 빌드 파이프라인)은 게임에 맞게 정하되, **원문을 git에 올리지 않는 것**이 조건이다.
+프로젝트 URL과 publishable/public API key는 **gitignore된 ScriptableObject 또는 로컬 전용 설정**에 둔다. 저장소에 커밋하지 않는다. 에디터에서만 채운 에셋이 빌드에 포함되어야 WebGL이 동작한다. 포함 방식(Resources vs 빌드 파이프라인)은 게임에 맞게 정하되, **원문을 git에 올리지 않는 것**이 조건이다.
 
 §5가 채워지기 전에는 목 백엔드만 연결한다.
 
@@ -122,7 +121,7 @@ EditMode에서 Resolver만 순수 함수로 테스트한다. 실 Supabase는 §5
 ## 7. WebGL
 
 - CORS 미설정 origin에서는 로그인·저장이 실패한다. 크래시하지 말고 §5 오류로 처리한다.
-- itch.io iframe이 일부 키를 가로챌 수 있다. 그건 세이브 문제가 아니라 입력 문제다. Multitask는 설정에서 동작 키를 바꾸면 된다.
+- Unity Play iframe이 일부 키를 가로챌 수 있다. 그건 세이브 문제가 아니라 입력 문제다.
 - `Application.absoluteURL`로 origin을 로그에 남겨 CORS 보고에 쓸 수 있다. URL에 토큰이 있으면 로그에서 자른다.
 
 ---
