@@ -119,7 +119,7 @@ public class GameManager : MonoBehaviour
 
     public bool IsStageClearable()
     {
-        return true;
+        return currentItem >= maxItem;
     }
 
     public void CompleteStage()

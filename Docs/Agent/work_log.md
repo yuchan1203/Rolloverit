@@ -175,3 +175,10 @@
 - 한 일: 폴더 이름이 `6. Editor`라 Unity가 에디터 전용으로 보지 않아 `MenuItem` 등 플레이어 컴파일 오류가 났다. 8개 파일을 `#if UNITY_EDITOR`로 감쌈
 - 결과: 프로필 `Web - Desktop - Development` WebGL 빌드 `Succeeded`. 출력 `Build/WebGL-Development` (약 62MB)
 - 관련: 빌드 프로파일 dirty·Stage 5–10 미커밋·`stash@{0}`는 손대지 않음
+
+## 2026-09-01 — Phase 22 클라우드 저장 및 런타임 결함 교정
+
+- 범위: `CloudSaveService.cs`, `GameManager.cs`, `StageBuilder.cs`, `PlayerBall.cs`, `Phase2EditModeTests.cs`. 씬·프리팹·Stage 에셋은 변경하지 않음
+- 한 일: 최초 cloud sync 전에 로컬 업로드가 시작되지 않도록 baseline gate를 추가하고, 업로드 401은 refresh 후 한 번만 재시도하도록 함. 모든 아이템 수집 클리어 조건을 복구하고, Renderer가 없어도 낙사 판정이 실행되게 분리했으며, 스테이지 조립 중 실패하면 이미 생성한 모듈을 비활성화·정리하도록 함
+- 결과: Unity `6000.3.22f1` 배치 컴파일 성공. 기존 13개 cloud/save 검증 통과 후 런타임 회귀 3개를 더해 Edit Mode 검증 16/16 통과. 결과 로그는 중앙 `BluePixel/artifacts/phase22/roll-editmode-after-runtime-fixes/unity.log`. 실 Supabase A/B·오프라인·토큰 만료는 Phase 22 최종 검증에 남김
+- 관련: Phase 22 BP-02, BP-06, BP-11. 기존 render asset·MegaCity meta·ProjectSettings 변경은 포함하지 않음
