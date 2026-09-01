@@ -46,23 +46,22 @@ public static class StageBuilder
             StageModuleData data = library.Get(moduleId);
             if (data == null || data.prefab == null)
             {
-                result.Error = $"모듈 ID {moduleId}를 찾을 수 없거나 프리팹이 연결되지 않았습니다. (슬롯 {i})";
-                return result;
+                return Fail(result, $"모듈 ID {moduleId}를 찾을 수 없거나 프리팹이 연결되지 않았습니다. (슬롯 {i})");
             }
 
             GameObject instance = instantiateFn(data.prefab, parent);
             if (instance == null)
             {
-                result.Error = $"'{data.displayName}' 모듈을 생성하지 못했습니다. (슬롯 {i})";
-                return result;
+                return Fail(result, $"'{data.displayName}' 모듈을 생성하지 못했습니다. (슬롯 {i})");
             }
+
+            result.ModuleRoots.Add(instance);
             instance.name = $"{i:00}_{data.displayName}";
 
             StageModule module = instance.GetComponent<StageModule>();
             if (module == null || module.Entry == null || module.Exit == null)
             {
-                result.Error = $"'{data.displayName}' 프리팹에 StageModule 컴포넌트 또는 Entry/Exit 앵커가 없습니다. (슬롯 {i})";
-                return result;
+                return Fail(result, $"'{data.displayName}' 프리팹에 StageModule 컴포넌트 또는 Entry/Exit 앵커가 없습니다. (슬롯 {i})");
             }
 
             Vector3 delta = cursor - module.Entry.position;
@@ -70,7 +69,6 @@ public static class StageBuilder
 
             ApplyIdPrefix(instance, $"s{i}_");
 
-            result.ModuleRoots.Add(instance);
             result.TotalItems += instance.GetComponentsInChildren<Item>(true).Length;
             result.TotalRecommendedJumps += data.recommendedJumps;
 
@@ -79,6 +77,25 @@ public static class StageBuilder
 
         result.ExitPoint = cursor;
         result.Success = true;
+        return result;
+    }
+
+    private static Result Fail(Result result, string error)
+    {
+        result.Error = error;
+
+        foreach (GameObject moduleRoot in result.ModuleRoots)
+        {
+            if (moduleRoot == null) continue;
+            moduleRoot.SetActive(false);
+            if (Application.isPlaying) UnityEngine.Object.Destroy(moduleRoot);
+            else UnityEngine.Object.DestroyImmediate(moduleRoot);
+        }
+
+        result.ModuleRoots.Clear();
+        result.TotalItems = 0;
+        result.TotalRecommendedJumps = 0;
+        result.ExitPoint = result.EntryPoint;
         return result;
     }
 

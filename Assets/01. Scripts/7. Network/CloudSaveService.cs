@@ -26,6 +26,8 @@ public class CloudSaveService : MonoBehaviour
     private bool uploading;
     private bool uploadQueued;
     private bool restoring;
+    private bool syncInFlight;
+    private bool cloudBaselineResolved;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     private static void Bootstrap()
@@ -93,6 +95,7 @@ public class CloudSaveService : MonoBehaviour
 
         StoreSession(next, rememberLogin);
         SetStatus("로그인했습니다");
+        cloudBaselineResolved = false;
         yield return SyncNow();
     }
 
@@ -115,7 +118,13 @@ public class CloudSaveService : MonoBehaviour
 
     public IEnumerator SyncNow()
     {
+        if (!IsLoggedIn || syncInFlight || uploading) yield break;
+
+        syncInFlight = true;
+        cloudBaselineResolved = false;
         yield return SyncNowInternal(allowAuthRetry: true);
+        syncInFlight = false;
+        TryStartUpload();
     }
 
     private IEnumerator SyncNowInternal(bool allowAuthRetry)
@@ -160,12 +169,15 @@ public class CloudSaveService : MonoBehaviour
         switch (decision)
         {
             case CloudConflictDecision.ApplyCloud:
+                uploadQueued = false;
                 ApplyCloud(row);
                 break;
             case CloudConflictDecision.UploadLocal:
                 QueueUpload();
                 break;
         }
+
+        cloudBaselineResolved = true;
     }
 
     internal bool IsApplyingRemote => applyingRemote;
@@ -227,45 +239,82 @@ public class CloudSaveService : MonoBehaviour
     private void QueueUpload()
     {
         uploadQueued = true;
-        if (!uploading && gameObject.activeInHierarchy)
+        TryStartUpload();
+    }
+
+    private void TryStartUpload()
+    {
+        if (CloudTransferRules.CanStartUpload(
+                cloudBaselineResolved,
+                syncInFlight,
+                uploading,
+                uploadQueued,
+                IsLoggedIn,
+                gameObject.activeInHierarchy))
+        {
             StartCoroutine(UploadLoop());
+        }
     }
 
     private IEnumerator UploadLoop()
     {
         uploading = true;
+        bool keepQueuedForLater = false;
         while (uploadQueued)
         {
             uploadQueued = false;
-            yield return EnsureFreshToken(force: false);
-            if (!IsLoggedIn) break;
 
             PlayerDataManager data = PlayerDataManager.Instance;
             if (data == null || data.Data == null) break;
             string json = JsonUtility.ToJson(data.Data);
 
-            bool done = false;
-            bool ok = false;
+            bool uploaded = false;
             long updatedAt = 0;
-            string error = null;
-            yield return backend.Upsert(CloudGameIds.RollOverIt2, session.AccessToken, json, (success, value, message) =>
+            for (int attempt = 0; attempt < 2; attempt++)
             {
-                ok = success;
-                updatedAt = value;
-                error = message;
-                done = true;
-            });
-            while (!done) yield return null;
+                yield return EnsureFreshToken(force: attempt > 0);
+                if (!IsLoggedIn) break;
 
-            if (!ok)
-            {
+                bool done = false;
+                bool ok = false;
+                string error = null;
+                yield return backend.Upsert(CloudGameIds.RollOverIt2, session.AccessToken, json, (success, value, message) =>
+                {
+                    ok = success;
+                    updatedAt = value;
+                    error = message;
+                    done = true;
+                });
+                while (!done) yield return null;
+
+                if (ok)
+                {
+                    uploaded = true;
+                    break;
+                }
+
+                if (CloudTransferRules.ShouldRetryAuthentication(attempt, error))
+                {
+                    continue;
+                }
+
                 SetStatus(error);
+                if (error == CloudTransferRules.ReauthenticationMessage)
+                {
+                    ClearSession();
+                }
+                else
+                {
+                    keepQueuedForLater = IsLoggedIn;
+                }
                 break;
             }
 
+            if (!uploaded) break;
             data.ApplyCloudTimestamp(updatedAt);
         }
 
+        uploadQueued |= keepQueuedForLater;
         uploading = false;
     }
 
@@ -339,6 +388,8 @@ public class CloudSaveService : MonoBehaviour
     private void ClearSession()
     {
         session = null;
+        cloudBaselineResolved = false;
+        uploadQueued = false;
         RememberLogin = false;
         ClearPersistedSession();
         PlayerPrefs.Save();
@@ -357,5 +408,27 @@ public class CloudSaveService : MonoBehaviour
     private void OnDestroy()
     {
         if (Instance == this) Instance = null;
+    }
+}
+
+public static class CloudTransferRules
+{
+    public const string ReauthenticationMessage = "다시 로그인하세요";
+
+    public static bool CanStartUpload(
+        bool cloudBaselineResolved,
+        bool syncInFlight,
+        bool uploading,
+        bool uploadQueued,
+        bool isLoggedIn,
+        bool activeInHierarchy)
+    {
+        return cloudBaselineResolved && !syncInFlight && !uploading && uploadQueued &&
+               isLoggedIn && activeInHierarchy;
+    }
+
+    public static bool ShouldRetryAuthentication(int completedAttempt, string userMessage)
+    {
+        return completedAttempt == 0 && userMessage == ReauthenticationMessage;
     }
 }

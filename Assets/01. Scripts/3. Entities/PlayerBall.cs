@@ -90,24 +90,25 @@ public class PlayerBall : MonoBehaviour
 
     void Update()
     {
-        if (targetMaterial == null) return;
-
-        float targetAlpha = isSpecialState ? specialAlpha : normalAlpha;
-
-        Color targetEmission = jumpBoost ? (Color.white * 2.0f) : (isSpecialState ? specialEmission : normalEmission);
-
-        currentAlpha = Mathf.Lerp(currentAlpha, targetAlpha, Time.deltaTime * fadeSpeed);
-        Color newColor = baseColor;
-        newColor.a = currentAlpha;
-        targetMaterial.color = newColor;
-
-        if (targetMaterial.HasProperty("_EmissionColor"))
+        if (targetMaterial != null)
         {
-            currentEmission = Color.Lerp(currentEmission, targetEmission, Time.deltaTime * fadeSpeed);
-            targetMaterial.SetColor("_EmissionColor", currentEmission);
+            float targetAlpha = isSpecialState ? specialAlpha : normalAlpha;
+            Color targetEmission = jumpBoost ? (Color.white * 2.0f) : (isSpecialState ? specialEmission : normalEmission);
+
+            currentAlpha = Mathf.Lerp(currentAlpha, targetAlpha, Time.deltaTime * fadeSpeed);
+            Color newColor = baseColor;
+            newColor.a = currentAlpha;
+            targetMaterial.color = newColor;
+
+            if (targetMaterial.HasProperty("_EmissionColor"))
+            {
+                currentEmission = Color.Lerp(currentEmission, targetEmission, Time.deltaTime * fadeSpeed);
+                targetMaterial.SetColor("_EmissionColor", currentEmission);
+            }
         }
+
         // 상승/하강 모듈은 절대 높이가 스테이지마다 달라지므로, 마지막으로 밟은 바닥 기준 상대 낙하 거리로 판정함.
-        if (rigid.position.y < lastGroundedY - 10f)
+        if (PlayerFallRules.IsFatal(rigid.position.y, lastGroundedY))
         {
             PlayerDead();
         }
@@ -288,5 +289,15 @@ public class PlayerBall : MonoBehaviour
             LockedDoor door = other.gameObject.GetComponent<LockedDoor>();
             if (door != null) door.TryOpen(this);
         }
+    }
+}
+
+public static class PlayerFallRules
+{
+    public const float FatalDistance = 10f;
+
+    public static bool IsFatal(float currentY, float lastGroundedY)
+    {
+        return currentY < lastGroundedY - FatalDistance;
     }
 }
