@@ -15,7 +15,7 @@ Before changing gameplay, scenes, prefabs, or stage data, read:
 
 Treat `Docs/Archive/` as historical evidence only. Do not implement from an archived plan without reconciling it with the current code and assets.
 
-Preserve uncommitted Unity scene and prefab edits. Validate C# through Unity `6000.3.15f1`; a generic `dotnet build` is not authoritative for this project.
+Preserve uncommitted Unity scene and prefab edits. Validate C# through Unity `6000.3.22f1`; a generic `dotnet build` is not authoritative for this project.
 
 When a Unity Editor is open for this project and `unity status` shows state `ready`, drive scenes, GameObjects, prefabs, and assets with `unity command` (or the Unity MCP server) instead of hand-editing YAML. Project MCP config is `.cursor/mcp.json`. The CLI skill is `.cursor/rules/unity-cli.mdc`.
 
