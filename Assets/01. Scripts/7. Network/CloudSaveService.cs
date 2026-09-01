@@ -8,6 +8,7 @@ public class CloudSaveService : MonoBehaviour
     public const string PrefsRefresh = "roi2.auth.refreshToken";
     public const string PrefsExpires = "roi2.auth.expiresUnix";
     public const string PrefsEmail = "roi2.auth.email";
+    public const string PrefsRemember = "roi2.auth.remember";
 
     public static CloudSaveService Instance { get; private set; }
 
@@ -17,6 +18,7 @@ public class CloudSaveService : MonoBehaviour
     public string SignedInEmail => session != null ? session.Email : string.Empty;
     public string StatusMessage { get; private set; } = string.Empty;
     public bool UsingMockBackend { get; private set; }
+    public bool RememberLogin { get; private set; }
 
     private ICloudSaveBackend backend;
     private CloudSession session;
@@ -68,7 +70,7 @@ public class CloudSaveService : MonoBehaviour
         OnStatusChanged?.Invoke();
     }
 
-    public IEnumerator Login(string email, string password)
+    public IEnumerator Login(string email, string password, bool rememberLogin = false)
     {
         bool done = false;
         bool ok = false;
@@ -89,7 +91,7 @@ public class CloudSaveService : MonoBehaviour
             yield break;
         }
 
-        StoreSession(next);
+        StoreSession(next, rememberLogin);
         SetStatus("로그인했습니다");
         yield return SyncNow();
     }
@@ -219,7 +221,7 @@ public class CloudSaveService : MonoBehaviour
             yield break;
         }
 
-        StoreSession(next);
+        StoreSession(next, RememberLogin);
     }
 
     private void QueueUpload()
@@ -285,23 +287,42 @@ public class CloudSaveService : MonoBehaviour
         }
     }
 
-    private void StoreSession(CloudSession next)
+    private void StoreSession(CloudSession next, bool rememberLogin)
     {
         session = next;
-        PlayerPrefs.SetString(PrefsAccess, next.AccessToken ?? string.Empty);
-        PlayerPrefs.SetString(PrefsRefresh, next.RefreshToken ?? string.Empty);
-        PlayerPrefs.SetString(PrefsExpires, next.ExpiresAtUnixSeconds.ToString());
-        PlayerPrefs.SetString(PrefsEmail, next.Email ?? string.Empty);
+        RememberLogin = rememberLogin;
+        ClearPersistedSession();
+        if (rememberLogin)
+        {
+            PlayerPrefs.SetString(PrefsAccess, next.AccessToken ?? string.Empty);
+            PlayerPrefs.SetString(PrefsRefresh, next.RefreshToken ?? string.Empty);
+            PlayerPrefs.SetString(PrefsExpires, next.ExpiresAtUnixSeconds.ToString());
+            PlayerPrefs.SetString(PrefsEmail, next.Email ?? string.Empty);
+            PlayerPrefs.SetInt(PrefsRemember, 1);
+        }
+
         PlayerPrefs.Save();
         OnStatusChanged?.Invoke();
     }
 
     private void LoadSessionFromPrefs()
     {
+        RememberLogin = PlayerPrefs.GetInt(PrefsRemember, 0) == 1;
+        if (!RememberLogin)
+        {
+            session = null;
+            ClearPersistedSession();
+            PlayerPrefs.Save();
+            return;
+        }
+
         string access = PlayerPrefs.GetString(PrefsAccess, string.Empty);
         if (string.IsNullOrEmpty(access))
         {
             session = null;
+            RememberLogin = false;
+            ClearPersistedSession();
+            PlayerPrefs.Save();
             return;
         }
 
@@ -318,12 +339,19 @@ public class CloudSaveService : MonoBehaviour
     private void ClearSession()
     {
         session = null;
+        RememberLogin = false;
+        ClearPersistedSession();
+        PlayerPrefs.Save();
+        OnStatusChanged?.Invoke();
+    }
+
+    private static void ClearPersistedSession()
+    {
         PlayerPrefs.DeleteKey(PrefsAccess);
         PlayerPrefs.DeleteKey(PrefsRefresh);
         PlayerPrefs.DeleteKey(PrefsExpires);
         PlayerPrefs.DeleteKey(PrefsEmail);
-        PlayerPrefs.Save();
-        OnStatusChanged?.Invoke();
+        PlayerPrefs.DeleteKey(PrefsRemember);
     }
 
     private void OnDestroy()

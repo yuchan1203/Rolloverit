@@ -13,4 +13,4 @@
 - [`game-client-common.md`](game-client-common.md) — Unity 공통 (REST, 세션, 오류 문구)
 - [`roi2-save-data.md`](roi2-save-data.md) — 이 게임 `save_data` JSON
 
-§5가 비어 있으면 Mock만 쓴다. anon key를 이 폴더에 적지 않는다.
+§5가 비어 있으면 Mock만 쓴다. publishable/public API key 원문을 이 폴더에 적지 않는다. 로그인 유지 기본값은 OFF다.

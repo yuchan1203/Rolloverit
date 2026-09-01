@@ -16,19 +16,19 @@ public sealed class SupabaseCloudSaveBackend : ICloudSaveBackend
     public IEnumerator Login(string email, string password, CloudOpCallback<CloudSession> done)
     {
         string body = JsonUtility.ToJson(new PasswordGrant { email = email, password = password });
-        yield return SendAuth("grant_type=password", body, config.anonKey, done, mapInvalidAsLogin: true);
+        yield return SendAuth("grant_type=password", body, done, mapInvalidAsLogin: true);
     }
 
     public IEnumerator Refresh(string refreshToken, CloudOpCallback<CloudSession> done)
     {
         string body = JsonUtility.ToJson(new RefreshGrant { refresh_token = refreshToken });
-        yield return SendAuth("grant_type=refresh_token", body, config.anonKey, done, mapInvalidAsLogin: false);
+        yield return SendAuth("grant_type=refresh_token", body, done, mapInvalidAsLogin: false);
     }
 
     public IEnumerator GetSave(string gameId, string accessToken, CloudOpCallback<CloudSaveRow> done)
     {
-        string url = TrimUrl(config.projectUrl) + "/rest/v1/game_saves?select=*&game_id=eq." + UnityWebRequest.EscapeURL(gameId);
-        using UnityWebRequest request = CreateRequest(url, "GET", null, accessToken);
+        string url = TrimUrl(config.projectUrl) + "/rest/v1/game_saves?select=save_data,updated_at&game_id=eq." + UnityWebRequest.EscapeURL(gameId) + "&limit=1";
+        using UnityWebRequest request = CreateDataRequest(url, "GET", null, accessToken);
         yield return request.SendWebRequest();
         if (!TryFinish(request, out string error, loginStyle: false))
         {
@@ -61,7 +61,7 @@ public sealed class SupabaseCloudSaveBackend : ICloudSaveBackend
         SaveData blob = JsonUtility.FromJson<SaveData>(saveJson);
         string body = JsonUtility.ToJson(new UpsertBody { game_id = gameId, save_data = blob });
         string url = TrimUrl(config.projectUrl) + "/rest/v1/game_saves?on_conflict=user_id,game_id";
-        using UnityWebRequest request = CreateRequest(url, "POST", body, accessToken);
+        using UnityWebRequest request = CreateDataRequest(url, "POST", body, accessToken);
         request.SetRequestHeader("Prefer", "resolution=merge-duplicates,return=representation");
         yield return request.SendWebRequest();
         if (!TryFinish(request, out string error, loginStyle: false))
@@ -83,19 +83,20 @@ public sealed class SupabaseCloudSaveBackend : ICloudSaveBackend
     public IEnumerator Logout(string accessToken)
     {
         string url = TrimUrl(config.projectUrl) + "/auth/v1/logout";
-        using UnityWebRequest request = CreateRequest(url, "POST", "{}", accessToken);
+        using UnityWebRequest request = CreateUserRequest(url, "POST", "{}", accessToken);
         yield return request.SendWebRequest();
     }
 
     private IEnumerator SendAuth(
         string grantQuery,
         string body,
-        string bearer,
         CloudOpCallback<CloudSession> done,
         bool mapInvalidAsLogin)
     {
         string url = TrimUrl(config.projectUrl) + "/auth/v1/token?" + grantQuery;
-        using UnityWebRequest request = CreateRequest(url, "POST", body, bearer);
+        // Publishable keys identify the public app. They are not JWTs and must not
+        // be copied into Authorization: Bearer for Auth token grants.
+        using UnityWebRequest request = CreatePublicRequest(url, "POST", body);
         yield return request.SendWebRequest();
         if (!TryFinish(request, out string error, loginStyle: mapInvalidAsLogin))
         {
@@ -119,15 +120,35 @@ public sealed class SupabaseCloudSaveBackend : ICloudSaveBackend
         }, null);
     }
 
-    private UnityWebRequest CreateRequest(string url, string method, string body, string bearer)
+    private UnityWebRequest CreatePublicRequest(string url, string method, string body)
+    {
+        UnityWebRequest request = CreateBaseRequest(url, method, body);
+        SupabaseRequestHeaders.ApplyPublicApiKey(request, config.publicApiKey);
+        return request;
+    }
+
+    private UnityWebRequest CreateDataRequest(string url, string method, string body, string accessToken)
+    {
+        UnityWebRequest request = CreateBaseRequest(url, method, body);
+        SupabaseRequestHeaders.ApplyPublicApiKey(request, config.publicApiKey);
+        SupabaseRequestHeaders.ApplyUserAccessToken(request, accessToken);
+        return request;
+    }
+
+    private UnityWebRequest CreateUserRequest(string url, string method, string body, string accessToken)
+    {
+        // Auth logout is an authenticated user operation; unlike password and
+        // refresh grants, it legitimately carries the user's JWT.
+        return CreateDataRequest(url, method, body, accessToken);
+    }
+
+    private static UnityWebRequest CreateBaseRequest(string url, string method, string body)
     {
         UnityWebRequest request = new UnityWebRequest(url, method);
         request.downloadHandler = new DownloadHandlerBuffer();
         if (body != null)
             request.uploadHandler = new UploadHandlerRaw(CloudJson.Utf8(body));
         request.timeout = TimeoutSeconds;
-        request.SetRequestHeader("apikey", config.anonKey);
-        request.SetRequestHeader("Authorization", "Bearer " + bearer);
         request.SetRequestHeader("Content-Type", "application/json");
         request.SetRequestHeader("Accept", "application/json");
         return request;

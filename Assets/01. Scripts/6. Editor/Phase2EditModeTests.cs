@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.Networking;
 
 // Test asmdef를 도입하지 않은 기존 프로젝트에서도 Unity 배치 모드로 실행되는 경량 Edit Mode 검증입니다.
 public static class Phase2EditModeTests
@@ -24,7 +25,9 @@ public static class Phase2EditModeTests
             TestCurrentContentIds();
             TestCloudConflictResolver();
             TestDefaultProgressAndTieWindow();
-            Debug.Log("[Phase 2 Tests] 통과: 9개 Edit Mode 검증.");
+            TestSupabasePublicHeaders();
+            TestSupabaseConfigUsesPublicApiKey();
+            Debug.Log("[Phase 2 Tests] 통과: 11개 Edit Mode 검증.");
         }
         finally
         {
@@ -172,6 +175,33 @@ public static class Phase2EditModeTests
         Require(SaveProgressRules.TieWindowMs == 1000, "동점 창은 1000ms여야 합니다.");
         Require(CloudJson.TryParseUtcMs("2026-08-29T00:00:00Z", out long ms), "updated_at 파싱에 실패했습니다.");
         Require(ms == new DateTimeOffset(2026, 8, 29, 0, 0, 0, TimeSpan.Zero).ToUnixTimeMilliseconds(), "updated_at UTC 밀리초 변환이 올바르지 않습니다.");
+    }
+
+    private static void TestSupabasePublicHeaders()
+    {
+        using (UnityWebRequest auth = UnityWebRequest.Get("https://example.invalid/auth/v1/token"))
+        {
+            SupabaseRequestHeaders.ApplyPublicApiKey(auth, "sb_publishable_test");
+            Require(auth.GetRequestHeader("apikey") == "sb_publishable_test", "Auth 요청에 publishable key가 apikey로 들어가야 합니다.");
+            Require(string.IsNullOrEmpty(auth.GetRequestHeader("Authorization")), "Auth token grant에 publishable key를 Bearer로 보내면 안 됩니다.");
+        }
+
+        using (UnityWebRequest data = UnityWebRequest.Get("https://example.invalid/rest/v1/game_saves"))
+        {
+            SupabaseRequestHeaders.ApplyPublicApiKey(data, "sb_publishable_test");
+            SupabaseRequestHeaders.ApplyUserAccessToken(data, "user-jwt-test");
+            Require(data.GetRequestHeader("apikey") == "sb_publishable_test", "Data 요청에 publishable key가 apikey로 들어가야 합니다.");
+            Require(data.GetRequestHeader("Authorization") == "Bearer user-jwt-test", "Data 요청에 사용자 access token만 Bearer로 들어가야 합니다.");
+        }
+    }
+
+    private static void TestSupabaseConfigUsesPublicApiKey()
+    {
+        SupabaseConfig config = ScriptableObject.CreateInstance<SupabaseConfig>();
+        config.projectUrl = "https://example.invalid";
+        config.publicApiKey = "sb_publishable_test";
+        Require(config.HasCredentials, "publishable/public API key 설정이 유효한 자격 증명으로 인식되어야 합니다.");
+        UnityEngine.Object.DestroyImmediate(config);
     }
 
     private static PlayerDataManager CreatePlayerDataManager()

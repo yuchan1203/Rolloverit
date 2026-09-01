@@ -1,6 +1,6 @@
 # bluepixel 백엔드 에이전트 인수서 — Roll Over It 2
 
-이 파일만 보면 된다. Unity 저장소를 열 필요 없다. anon key·access token·비밀번호를 이 문서나 git·채팅에 붙이지 마라.
+이 파일만 보면 된다. Unity 저장소를 열 필요 없다. publishable/public API key·access token·비밀번호를 이 문서나 git·채팅에 붙이지 마라.
 
 게임 클라이언트는 이미 Mock으로 로그인·newer-wins·로컬 저장을 구현했다. **실연동은 아래 체크리스트가 끝난 뒤에만** 한다.
 
@@ -20,8 +20,8 @@
 - [ ] `user_id` 기본값 `auth.uid()`, FK는 Auth uid와 같게 (`auth.users(id)` 권장, ON DELETE CASCADE). 기존 profiles 테이블을 바꾸거나 데이터를 옮기지 말 것.
 - [ ] RLS: `authenticated`만 본인 `user_id` 행 SELECT/INSERT/UPDATE/DELETE. `anon`에 정책 열지 말 것. service role 키는 게임에 주지 말 것.
 - [ ] `updated_at` 트리거: INSERT/UPDATE 시 항상 `now()`. 클라이언트가 보낸 `updated_at`은 무시.
-- [ ] CORS: 게임 WebGL origin (itch.io 임베드는 보통 `https://html-classic.itch.zone` 및 itch.io 하위, 에디터는 `http://localhost`). Windows 스탠드얼론은 CORS 무관.
-- [ ] 게임 에이전트에게 **비밀 채널로만** 전달: 프로젝트 URL, anon key. 전달 여부만 기록하고 원문은 이 파일에 적지 말 것.
+- [ ] CORS: Unity Play 게임 iframe origin을 우선 확인·허용. 실제 origin이 바뀌면 그 값을 갱신하며, Windows 스탠드얼론은 CORS 무관.
+- [ ] 게임 에이전트에게 **비밀 채널로만** 전달: 프로젝트 URL, publishable/public API key. 전달 여부만 기록하고 원문은 이 파일에 적지 말 것.
 
 완료되면 게임 에이전트에게 알려 주면, Unity는 gitignore된 `SupabaseConfig`에 URL/키를 넣고 실연동을 연다.
 
@@ -32,7 +32,8 @@
 - 제공자: **Supabase Auth**. bluepixel 웹과 **동일한 프로젝트**.
 - 게임 로그인: `POST /auth/v1/token?grant_type=password` body `{ "email", "password" }`.
 - 갱신: `POST /auth/v1/token?grant_type=refresh_token`.
-- `game_saves` 요청 Authorization은 **유저 access token**. anon key만으로 세이브를 읽거나 쓰지 못하게 할 것.
+- Auth token grant 요청은 `apikey: <publishable key>`만 보내고 publishable key를 `Authorization: Bearer`로 보내지 않는다.
+- `game_saves` 요청은 `apikey: <publishable key>`와 **유저 access token** `Authorization: Bearer`를 함께 보낸다. publishable key만으로 세이브를 읽거나 쓰지 못하게 할 것.
 
 ---
 
@@ -51,7 +52,7 @@
 조회:
 
 ```
-GET /rest/v1/game_saves?select=*&game_id=eq.roll_over_it_2
+GET /rest/v1/game_saves?select=save_data,updated_at&game_id=eq.roll_over_it_2&limit=1
 ```
 
 `user_id` 필터는 없어도 된다. RLS가 본인 행만 남긴다. 결과는 0건 또는 1건.
