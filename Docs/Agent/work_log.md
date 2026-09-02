@@ -189,3 +189,10 @@
 - 한 일: 메뉴 호출식 검증과 별도로 Test Framework가 직접 발견하는 핵심 회귀 5개를 만들고, Unity `6000.3.22f1` GameCI workflow와 결과 artifact 업로드를 추가함
 - 결과: 로컬 정식 EditMode 5/5 통과. Actions 실제 실행은 라이선스 secret 등록 뒤 확인 대기
 - 관련: Phase 22 BP-09. 기존 render asset·MegaCity meta·ProjectSettings 변경은 포함하지 않음
+
+## 2026-09-02 — Unity CI runner 디스크 용량 보강
+
+- 범위: `.github/workflows/unity-tests.yml`, `Docs/Agent/work_log.md`. 게임 코드·씬·에셋은 변경하지 않음
+- 한 일: Unity 6 Linux IL2CPP 이미지 추출 전에 GitHub-hosted runner의 불필요한 Android/.NET/Haskell SDK와 swap을 정리하도록 고정 SHA action을 추가하고, 실패 시에도 artifact 경로가 비지 않도록 EditMode 경로를 명시함
+- 결과: 최초 PR 실행은 저장소에 Unity secret가 없어 license 단계 전에 실패함. 같은 시각 Multitask는 secret 세 개를 정상 주입했지만 runner 디스크 부족으로 실패해 공통 workflow 결함을 확인함. 수정 후 실제 재실행과 Roll secret 입력은 대기
+- 관련: Phase 22 CI 후속. 비밀값은 로그·문서·Git에 기록하지 않음
