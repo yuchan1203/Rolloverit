@@ -175,3 +175,24 @@
 - 한 일: 폴더 이름이 `6. Editor`라 Unity가 에디터 전용으로 보지 않아 `MenuItem` 등 플레이어 컴파일 오류가 났다. 8개 파일을 `#if UNITY_EDITOR`로 감쌈
 - 결과: 프로필 `Web - Desktop - Development` WebGL 빌드 `Succeeded`. 출력 `Build/WebGL-Development` (약 62MB)
 - 관련: 빌드 프로파일 dirty·Stage 5–10 미커밋·`stash@{0}`는 손대지 않음
+
+## 2026-09-01 — Phase 22 클라우드 저장 및 런타임 결함 교정
+
+- 범위: `CloudSaveService.cs`, `GameManager.cs`, `StageBuilder.cs`, `PlayerBall.cs`, `Phase2EditModeTests.cs`. 씬·프리팹·Stage 에셋은 변경하지 않음
+- 한 일: 최초 cloud sync 전에 로컬 업로드가 시작되지 않도록 baseline gate를 추가하고, 업로드 401은 refresh 후 한 번만 재시도하도록 함. 모든 아이템 수집 클리어 조건을 복구하고, Renderer가 없어도 낙사 판정이 실행되게 분리했으며, 스테이지 조립 중 실패하면 이미 생성한 모듈을 비활성화·정리하도록 함
+- 결과: Unity `6000.3.22f1` 배치 컴파일 성공. 기존 13개 cloud/save 검증 통과 후 런타임 회귀 3개를 더해 Edit Mode 검증 16/16 통과. 결과 로그는 중앙 `BluePixel/artifacts/phase22/roll-editmode-after-runtime-fixes/unity.log`. 실 Supabase A/B·오프라인·토큰 만료는 Phase 22 최종 검증에 남김
+- 관련: Phase 22 BP-02, BP-06, BP-11. 기존 render asset·MegaCity meta·ProjectSettings 변경은 포함하지 않음
+
+## 2026-09-01 — Phase 22 정식 EditMode 테스트와 Unity CI
+
+- 범위: 런타임/test asmdef, `Assets/Tests/EditMode`, GitHub Actions, Agent CI·버전 문서. 씬·프리팹·Stage 에셋은 변경하지 않음
+- 한 일: 메뉴 호출식 검증과 별도로 Test Framework가 직접 발견하는 핵심 회귀 5개를 만들고, Unity `6000.3.22f1` GameCI workflow와 결과 artifact 업로드를 추가함
+- 결과: 로컬 정식 EditMode 5/5 통과. Actions 실제 실행은 라이선스 secret 등록 뒤 확인 대기
+- 관련: Phase 22 BP-09. 기존 render asset·MegaCity meta·ProjectSettings 변경은 포함하지 않음
+
+## 2026-09-02 — Unity CI runner 디스크 용량 보강
+
+- 범위: `.github/workflows/unity-tests.yml`, `Docs/Agent/work_log.md`. 게임 코드·씬·에셋은 변경하지 않음
+- 한 일: Unity 6 Linux IL2CPP 이미지 추출 전에 GitHub-hosted runner의 불필요한 Android/.NET/Haskell SDK와 swap을 정리하도록 고정 SHA action을 추가하고, 실패 시에도 artifact 경로가 비지 않도록 EditMode 경로를 명시함
+- 결과: 최초 PR 실행은 저장소에 Unity secret가 없어 license 단계 전에 실패함. 같은 시각 Multitask는 secret 세 개를 정상 주입했지만 runner 디스크 부족으로 실패해 공통 workflow 결함을 확인함. 수정 후 실제 재실행과 Roll secret 입력은 대기
+- 관련: Phase 22 CI 후속. 비밀값은 로그·문서·Git에 기록하지 않음

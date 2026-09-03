@@ -2,7 +2,7 @@
 
 ## 현재 기준
 
-- Unity: `6000.3.15f1`
+- Unity: `6000.3.22f1`
 - 실제 플레이 씬: `Assets/05. Scenes/Stage.unity`
 - 스테이지 데이터: `Assets/Resources/StageData/StageCatalog.asset`
 - 런타임 조립: `StageAssembler` → `StageBuilder`
@@ -11,6 +11,7 @@
 - 모듈 라이브러리: 연결 24개(Straight 10 + Tutorial 5 + UP 5 + Down 4) + 빈 슬롯 4개. 정확한 숫자는 에셋과 `phase_5_1_verification.md`를 본다
 - 전체 현황 스냅샷: `phase_3_status_report.md` (2026-08-15. 카탈로그/모듈/제품명은 HEAD와 다를 수 있음)
 - 운영 체크리스트: `pipeline.md`
+- 자동 검증: `ci.md`
 - 닫힌 검증 Phase: `phase_5_implementation_plan.md` (5.3)
 - 5.1 검증 사실: `phase_5_1_verification.md`
 - 5.3 흐름 검증: `phase_5_3_verification.md`
@@ -20,7 +21,7 @@
 
 ## Unity CLI
 
-- 로컬 CLI: `unity` (`1.0.0-beta.6` 기준, 2026-08-29). 프로젝트 에디터는 `6000.3.15f1`.
+- 로컬 CLI: `unity` (`1.0.0-beta.6` 기준, 2026-08-29). 프로젝트 에디터는 `6000.3.22f1`.
 - 라이브 제어: 에디터가 이 프로젝트를 연 상태에서 `unity status`가 `ready`여야 한다. 그다음 `unity command`로 씬·오브젝트·Play Mode를 다룬다. 열린 에디터가 있으면 `.unity`/`.prefab` YAML을 직접 고치지 않는다.
 - Cursor MCP: `.cursor/mcp.json`의 `unity` 서버 (`unity mcp --project-path <이 프로젝트>`). 도구가 안 보이면 Cursor Settings → MCP에서 서버를 켠 뒤 창을 다시 로드한다.
 - Pipeline 패키지: `com.unity.pipeline` (UPM). 매니페스트는 `Packages/manifest.json`.

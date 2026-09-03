@@ -27,7 +27,12 @@ public static class Phase2EditModeTests
             TestDefaultProgressAndTieWindow();
             TestSupabasePublicHeaders();
             TestSupabaseConfigUsesPublicApiKey();
-            Debug.Log("[Phase 2 Tests] 통과: 11개 Edit Mode 검증.");
+            TestCloudTransferGate();
+            TestUploadAuthRetryPolicy();
+            TestStageClearRequiresEveryItem();
+            TestFallRuleIsIndependentFromRendering();
+            TestStageBuilderCleansPartialBuild();
+            Debug.Log("[Phase 2 Tests] 통과: 16개 Edit Mode 검증.");
         }
         finally
         {
@@ -202,6 +207,91 @@ public static class Phase2EditModeTests
         config.publicApiKey = "sb_publishable_test";
         Require(config.HasCredentials, "publishable/public API key 설정이 유효한 자격 증명으로 인식되어야 합니다.");
         UnityEngine.Object.DestroyImmediate(config);
+    }
+
+    private static void TestCloudTransferGate()
+    {
+        Require(!CloudTransferRules.CanStartUpload(false, true, false, true, true, true),
+            "최초 cloud sync 중에는 queued upload를 시작하면 안 됩니다.");
+        Require(!CloudTransferRules.CanStartUpload(true, false, true, true, true, true),
+            "이미 upload 중이면 두 번째 upload loop를 시작하면 안 됩니다.");
+        Require(CloudTransferRules.CanStartUpload(true, false, false, true, true, true),
+            "cloud 기준선을 확인한 로그인 사용자의 queued upload는 시작해야 합니다.");
+    }
+
+    private static void TestUploadAuthRetryPolicy()
+    {
+        Require(CloudTransferRules.ShouldRetryAuthentication(0, "다시 로그인하세요"),
+            "첫 401 계열 실패는 token refresh 뒤 한 번 재시도해야 합니다.");
+        Require(!CloudTransferRules.ShouldRetryAuthentication(1, "다시 로그인하세요"),
+            "두 번째 인증 실패를 반복 재시도하면 안 됩니다.");
+        Require(!CloudTransferRules.ShouldRetryAuthentication(0, "클라우드에 저장하지 못했습니다"),
+            "일반 server 실패를 인증 재시도로 오인하면 안 됩니다.");
+    }
+
+    private static void TestStageClearRequiresEveryItem()
+    {
+        GameObject gameManagerObject = new GameObject("Stage Clear Rule Test");
+        GameManager gameManager = gameManagerObject.AddComponent<GameManager>();
+        gameManager.SetupStage(new StageSetup { StageNumber = 1, MaxItem = 2, StarTime = 10f });
+
+        Require(!gameManager.IsStageClearable(), "아이템을 하나도 모으지 않았는데 스테이지를 클리어할 수 있습니다.");
+        gameManager.GetItem();
+        Require(!gameManager.IsStageClearable(), "일부 아이템만 모았는데 스테이지를 클리어할 수 있습니다.");
+        gameManager.GetItem();
+        Require(gameManager.IsStageClearable(), "모든 아이템을 모아도 스테이지를 클리어할 수 없습니다.");
+        DestroySingleton(gameManager);
+    }
+
+    private static void TestFallRuleIsIndependentFromRendering()
+    {
+        Require(!PlayerFallRules.IsFatal(5f, 15f), "낙하 경계값에서 너무 일찍 사망합니다.");
+        Require(PlayerFallRules.IsFatal(4.99f, 15f), "바닥 기준 10m를 넘게 떨어져도 사망하지 않습니다.");
+    }
+
+    private static void TestStageBuilderCleansPartialBuild()
+    {
+        StageDefinition definition = ScriptableObject.CreateInstance<StageDefinition>();
+        StageModuleLibrary library = ScriptableObject.CreateInstance<StageModuleLibrary>();
+        StageModuleData validData = ScriptableObject.CreateInstance<StageModuleData>();
+        GameObject prefab = new GameObject("Valid Module Prefab");
+        StageModule module = prefab.AddComponent<StageModule>();
+        Transform entry = new GameObject("Entry").transform;
+        Transform exit = new GameObject("Exit").transform;
+        entry.SetParent(prefab.transform);
+        exit.SetParent(prefab.transform);
+        SetPrivateField(module, "entry", entry);
+        SetPrivateField(module, "exit", exit);
+        validData.moduleId = 1;
+        validData.displayName = "Valid";
+        validData.prefab = prefab;
+        definition.moduleIds = new[] { 1, 999 };
+        library.modules = new[] { validData };
+        var created = new List<GameObject>();
+
+        StageBuilder.Result result = StageBuilder.Build(definition, library, null, (source, parent) =>
+        {
+            GameObject instance = UnityEngine.Object.Instantiate(source, parent);
+            created.Add(instance);
+            return instance;
+        });
+
+        Require(!result.Success, "없는 두 번째 모듈을 포함한 스테이지 조립이 성공했습니다.");
+        Require(result.ModuleRoots.Count == 0, "실패 결과에 부분 생성 모듈 참조가 남았습니다.");
+        Require(created.Count == 1 && created[0] == null, "조립 실패 전에 생성한 모듈이 정리되지 않았습니다.");
+        UnityEngine.Object.DestroyImmediate(prefab);
+        UnityEngine.Object.DestroyImmediate(validData);
+        UnityEngine.Object.DestroyImmediate(library);
+        UnityEngine.Object.DestroyImmediate(definition);
+    }
+
+    private static void SetPrivateField(object target, string fieldName, object value)
+    {
+        System.Reflection.FieldInfo field = target.GetType().GetField(
+            fieldName,
+            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+        Require(field != null, $"테스트용 필드 '{fieldName}'를 찾을 수 없습니다.");
+        field.SetValue(target, value);
     }
 
     private static PlayerDataManager CreatePlayerDataManager()
