@@ -22,7 +22,6 @@ MonoBehaviour:
     - 0a33f992e13add9438b6e744a7dad662
     - 44b84de470b203d4cab6dc05437b1eea
     - b1dda61c8f54a3941a0a6936cdfc6568
-    - 709f11a7f3c4041caa4ef136ea32d874
     - fc408c908afdc4a7c9213c3bb144bbb9
     - d201f787e8eaf0444b76302dd9c8828a
     - f5855c0d883df3a459edd5df3999a1c2
@@ -96,10 +95,6 @@ MonoBehaviour:
       isColorRecursive: 1
     - iconNameOrGuid: Prefab Icon
       colorIndex: 1
-      isIconRecursive: 0
-      isColorRecursive: 0
-    - iconNameOrGuid: 
-      colorIndex: 6
       isIconRecursive: 0
       isColorRecursive: 0
     - iconNameOrGuid: 
