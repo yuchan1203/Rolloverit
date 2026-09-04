@@ -331,10 +331,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: AchievementPopupCanvas
       objectReference: {fileID: 0}
-    - target: {fileID: 8490595459920755961, guid: f7959980dac91ca49971f7bccbe44ae9, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
