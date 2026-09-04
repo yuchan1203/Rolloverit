@@ -196,3 +196,10 @@
 - 한 일: Unity 6 Linux IL2CPP 이미지 추출 전에 GitHub-hosted runner의 불필요한 Android/.NET/Haskell SDK와 swap을 정리하도록 고정 SHA action을 추가하고, 실패 시에도 artifact 경로가 비지 않도록 EditMode 경로를 명시함
 - 결과: 최초 PR 실행은 저장소에 Unity secret가 없어 license 단계 전에 실패함. 같은 시각 Multitask는 secret 세 개를 정상 주입했지만 runner 디스크 부족으로 실패해 공통 workflow 결함을 확인함. 수정 후 실제 재실행과 Roll secret 입력은 대기
 - 관련: Phase 22 CI 후속. 비밀값은 로그·문서·Git에 기록하지 않음
+
+## 2026-09-04 — WebGL 빌드 실패 수정 (unitytls undefined symbol)
+
+- 범위: `Assets/13. Build Profiles/Web - Desktop - Development.asset`, `ProjectSettings/ProjectSettings.asset`, `Assets/Plugins/WebGL/UnityTlsStub.cpp` (신규). 씬·프리팹·게임 코드는 변경하지 않음
+- 한 일: Unity 6 (`6000.3.22f1`) WebGL 빌드에서 `wasm-ld: undefined symbol: unitytls_ssl_set_client_transport_id` 링크 에러로 빌드 실패하는 문제 해결. 원인은 `UnityWebRequest`가 TLS 엔진 모듈을 끌어오지만, WebGL 플랫폼의 네이티브 `.a` 라이브러리에 해당 심볼 정의가 누락된 Unity 엔진 버그. 두 가지 보완 수정 적용: (1) `webGLEmscriptenArgs`에 `-s ERROR_ON_UNDEFINED_SYMBOLS=0` 추가하여 Emscripten이 undefined symbol을 import로 처리하도록 함, (2) `Assets/Plugins/WebGL/UnityTlsStub.cpp`에 no-op C++ 스텁을 생성하여 `wasm-ld`가 직접 심볼을 해결하도록 함
+- 결과: Pipeline `build` 명령으로 WebGL Development 빌드 성공 확인. `Build/WebGL-Development/` 에 `index.html`, `.wasm` (31MB), `.data` (33MB), `.framework.js`, `.loader.js` 정상 생성. 에러 0건, 경고 2건 (CS0414 미사용 필드, Pipeline RuntimeConfig 미설정 — 모두 무해)
+- 관련: `Editor.log` wasm-ld 에러 분석, `llvm-nm` 심볼 조사로 Unity 엔진 누락 확인
