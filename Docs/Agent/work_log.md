@@ -203,3 +203,10 @@
 - 한 일: Unity 6 (`6000.3.22f1`) WebGL 빌드에서 `wasm-ld: undefined symbol: unitytls_ssl_set_client_transport_id` 링크 에러로 빌드 실패하는 문제 해결. 원인은 `UnityWebRequest`가 TLS 엔진 모듈을 끌어오지만, WebGL 플랫폼의 네이티브 `.a` 라이브러리에 해당 심볼 정의가 누락된 Unity 엔진 버그. 두 가지 보완 수정 적용: (1) `webGLEmscriptenArgs`에 `-s ERROR_ON_UNDEFINED_SYMBOLS=0` 추가하여 Emscripten이 undefined symbol을 import로 처리하도록 함, (2) `Assets/Plugins/WebGL/UnityTlsStub.cpp`에 no-op C++ 스텁을 생성하여 `wasm-ld`가 직접 심볼을 해결하도록 함
 - 결과: Pipeline `build` 명령으로 WebGL Development 빌드 성공 확인. `Build/WebGL-Development/` 에 `index.html`, `.wasm` (31MB), `.data` (33MB), `.framework.js`, `.loader.js` 정상 생성. 에러 0건, 경고 2건 (CS0414 미사용 필드, Pipeline RuntimeConfig 미설정 — 모두 무해)
 - 관련: `Editor.log` wasm-ld 에러 분석, `llvm-nm` 심볼 조사로 Unity 엔진 누락 확인
+
+## 2026-10-07 — PR과 브랜치를 master로 정리
+
+- 범위: GitHub PR, 로컬·원격 브랜치, 작업 기록. 게임 코드와 Unity 에셋 변경 없음.
+- 한 일: 사용자 요청으로 초안 PR #3/#4/#5를 머지 없이 닫고, master 외 원격 브랜치 6개를 삭제함. 삭제 전 전체 Git 이력을 외부 bundle로 백업하고 검증함.
+- 결과: 열린 PR 0개, 로컬·원격 브랜치는 master만 유지. 기존 PR 기록은 보존. 작업 시작 시 미커밋 변경과 stash가 없었고 HEAD와 origin/master가 일치했음.
+- 관련: https://github.com/yuchan1203/roll-over-it-2 ; 복구 백업 C:/Unity/roll-over-it-2-git-backups/2026-10-07-before-branch-cleanup-142332.bundle
