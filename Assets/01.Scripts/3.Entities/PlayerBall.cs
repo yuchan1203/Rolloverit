@@ -41,6 +41,9 @@ public class PlayerBall : MonoBehaviour
     // 스테이지 내 휘발성 상태 (저장 데이터와 무관, 스테이지 재시작 시 초기화됨)
     private readonly HashSet<string> heldKeys = new HashSet<string>();
 
+    // 모듈 이음새처럼 바닥 두 개를 동시에 밟는 순간에도 착지 상태를 잃지 않도록 접촉 중인 바닥을 모두 추적함.
+    private readonly GroundContactTracker groundContacts = new GroundContactTracker();
+
     void Awake()
     {
         rigid = GetComponent<Rigidbody>();
@@ -178,7 +181,7 @@ public class PlayerBall : MonoBehaviour
     {
         float h = moveInput.x;
         float v = moveInput.z;
-        if (GameManager.Instance == null || GameManager.Instance.IsStageInputBlocked) return;
+        if (isDead || GameManager.Instance == null || GameManager.Instance.IsStageInputBlocked) return;
 
         isTimerRunning = GameManager.Instance.IsTimerRunning;
         if ((h != 0 || v != 0) && !isTimerRunning)
@@ -192,17 +195,20 @@ public class PlayerBall : MonoBehaviour
             v = 0;
         }
         rigid.AddForce(new Vector3(h, 0, v) * speed, ForceMode.Force);
+        rigid.linearVelocity = PlayerMoveRules.ClampHorizontal(rigid.linearVelocity, maxspeed);
     }
 
     void OnCollisionEnter(Collision collision)
     {
         if (collision.gameObject.CompareTag("Floor"))
         {
+            groundContacts.Enter(collision.collider);
             isNotJumping = true;
             lastGroundedY = rigid.position.y;
         }
         else if (collision.gameObject.CompareTag("Pad"))
         {
+            groundContacts.Enter(collision.collider);
             isNotJumping = true;
             jumpBoost = true;
             lastGroundedY = rigid.position.y;
@@ -213,7 +219,8 @@ public class PlayerBall : MonoBehaviour
     {
         if (collision.gameObject.CompareTag("Floor") || collision.gameObject.CompareTag("Pad"))
         {
-            isNotJumping = false;
+            groundContacts.Exit(collision.collider);
+            if (!groundContacts.IsGrounded) isNotJumping = false;
             lastGroundedY = rigid.position.y;
         }
     }
@@ -289,6 +296,44 @@ public class PlayerBall : MonoBehaviour
             LockedDoor door = other.gameObject.GetComponent<LockedDoor>();
             if (door != null) door.TryOpen(this);
         }
+    }
+}
+
+public static class PlayerMoveRules
+{
+    // 수직 속도(점프·낙하)는 그대로 두고 수평 속도만 maxSpeed로 제한함.
+    public static Vector3 ClampHorizontal(Vector3 velocity, float maxSpeed)
+    {
+        Vector2 horizontal = new Vector2(velocity.x, velocity.z);
+        if (maxSpeed <= 0f || horizontal.sqrMagnitude <= maxSpeed * maxSpeed) return velocity;
+
+        horizontal = horizontal.normalized * maxSpeed;
+        return new Vector3(horizontal.x, velocity.y, horizontal.y);
+    }
+}
+
+public sealed class GroundContactTracker
+{
+    private readonly HashSet<Collider> contacts = new HashSet<Collider>();
+
+    public bool IsGrounded
+    {
+        get
+        {
+            // 비활성화·파괴된 바닥은 Exit 콜백 없이 사라질 수 있으므로 조회 시 정리함.
+            contacts.RemoveWhere(c => c == null || !c.enabled || !c.gameObject.activeInHierarchy);
+            return contacts.Count > 0;
+        }
+    }
+
+    public void Enter(Collider collider)
+    {
+        if (collider != null) contacts.Add(collider);
+    }
+
+    public void Exit(Collider collider)
+    {
+        contacts.Remove(collider);
     }
 }
 

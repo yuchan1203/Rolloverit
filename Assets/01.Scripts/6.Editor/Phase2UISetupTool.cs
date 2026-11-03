@@ -14,8 +14,8 @@ using UnityEngine.InputSystem.UI;
 
 public static class Phase2UISetupTool
 {
-    private const string ScenesFolder = "Assets/05. Scenes";
-    private const string UiPrefabFolder = "Assets/08. Prefabs/UI";
+    private const string ScenesFolder = "Assets/05.Scenes";
+    private const string UiPrefabFolder = "Assets/08.Prefabs/UI";
     private const string SkinCardPath = UiPrefabFolder + "/SkinCard.prefab";
     private const string AchievementCardPath = UiPrefabFolder + "/AchievementCard.prefab";
     private const string EconomySettingsPath = "Assets/Resources/Settings/EconomySettings.asset";

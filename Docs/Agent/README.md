@@ -3,7 +3,7 @@
 ## 현재 기준
 
 - Unity: `6000.3.22f1`
-- 실제 플레이 씬: `Assets/05. Scenes/Stage.unity`
+- 실제 플레이 씬: `Assets/05.Scenes/Stage.unity`
 - 스테이지 데이터: `Assets/Resources/StageData/StageCatalog.asset`
 - 런타임 조립: `StageAssembler` → `StageBuilder`
 - 선택 화면 자동 생성: `StageSelectUI`
@@ -38,7 +38,7 @@
 
 ## TMP 한글 폰트 규칙
 
-- 프로젝트의 모든 TextMeshPro UI 텍스트는 `Assets/24. TextMesh Pro/Fonts/BMJUA_ttf SDF 2.asset`를 사용한다.
+- 프로젝트의 모든 TextMeshPro UI 텍스트는 `Assets/ThirdParty/TextMesh Pro/Fonts/BMJUA_ttf SDF 2.asset`를 사용한다.
 - `LiberationSans SDF`는 한글을 지원하지 않으므로 새 UI, 프리팹, 씬에 사용하거나 기본 폰트로 설정하지 않는다.
 - `BMJUA_ttf SDF 2`의 문자 테이블에는 기본 공백 `U+0020`이 포함되어야 한다. 공백 누락 시 `Placeholder` 등의 한글 문장에서 TMP missing character 경고가 발생한다.
 - UI를 생성하거나 폰트를 수정한 뒤 Unity 메뉴 `Roll Over It > Typography > Validate BMJUA_ttf SDF 2 Usage`로 확인한다. 일괄 전환은 같은 메뉴의 `Apply BMJUA_ttf SDF 2 To All TMP Text`를 사용한다.

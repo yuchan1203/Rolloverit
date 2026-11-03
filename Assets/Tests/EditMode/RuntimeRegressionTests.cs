@@ -34,6 +34,35 @@ public sealed class RuntimeRegressionTests
     }
 
     [Test]
+    public void GroundStaysWhileCrossingModuleSeam()
+    {
+        GroundContactTracker tracker = new GroundContactTracker();
+        BoxCollider floorA = new GameObject("Floor A").AddComponent<BoxCollider>();
+        BoxCollider floorB = new GameObject("Floor B").AddComponent<BoxCollider>();
+
+        tracker.Enter(floorA);
+        tracker.Enter(floorB);
+        tracker.Exit(floorA);
+        Assert.That(tracker.IsGrounded, Is.True);
+
+        floorB.gameObject.SetActive(false);
+        Assert.That(tracker.IsGrounded, Is.False);
+
+        Object.DestroyImmediate(floorA.gameObject);
+        Object.DestroyImmediate(floorB.gameObject);
+    }
+
+    [Test]
+    public void SpeedCapKeepsVerticalVelocity()
+    {
+        Vector3 clamped = PlayerMoveRules.ClampHorizontal(new Vector3(30f, -7f, 40f), 10f);
+
+        Assert.That(new Vector2(clamped.x, clamped.z).magnitude, Is.EqualTo(10f).Within(0.001f));
+        Assert.That(clamped.y, Is.EqualTo(-7f));
+        Assert.That(PlayerMoveRules.ClampHorizontal(new Vector3(3f, 1f, 4f), 10f), Is.EqualTo(new Vector3(3f, 1f, 4f)));
+    }
+
+    [Test]
     public void InitialCloudSyncBlocksQueuedUpload()
     {
         Assert.That(CloudTransferRules.CanStartUpload(false, true, false, true, true, true), Is.False);

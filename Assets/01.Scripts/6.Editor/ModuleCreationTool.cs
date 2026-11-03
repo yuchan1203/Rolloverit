@@ -6,7 +6,7 @@ using UnityEngine;
 // 생성 후 Visual 안에 MegaCity 메시를 채우고 Collision 크기를 지형에 맞게 조정하면 됨.
 public static class ModuleCreationTool
 {
-    private const string DefaultFolder = "Assets/08. Prefabs/3. Stage Modules";
+    private const string DefaultFolder = "Assets/08.Prefabs/3. Stage Modules";
 
     [MenuItem("Roll Over It/Modules/Create New Module Template")]
     private static void CreateModuleTemplate()

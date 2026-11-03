@@ -210,3 +210,10 @@
 - 한 일: 사용자 요청으로 초안 PR #3/#4/#5를 머지 없이 닫고, master 외 원격 브랜치 6개를 삭제함. 삭제 전 전체 Git 이력을 외부 bundle로 백업하고 검증함.
 - 결과: 열린 PR 0개, 로컬·원격 브랜치는 master만 유지. 기존 PR 기록은 보존. 작업 시작 시 미커밋 변경과 stash가 없었고 HEAD와 origin/master가 일치했음.
 - 관련: https://github.com/yuchan1203/roll-over-it-2 ; 복구 백업 C:/Unity/roll-over-it-2-git-backups/2026-10-07-before-branch-cleanup-142332.bundle
+
+## 2026-10-28 — 공 착지 판정·최고 속도 교정, 폴더 이름 변경 후 에디터 도구 경로 복구
+
+- 범위: `PlayerBall.cs`, 에디터 도구 4개(`KoreanTmpFontPolicyTool`, `ModuleCreationTool`, `Phase2UISetupTool`, `StageBakeTool`), `RuntimeRegressionTests.cs`, `Docs/Agent/README.md`, `Docs/Agent/pipeline.md`, `Docs/User/` 가이드 2개. 씬·프리팹·Stage 에셋은 변경하지 않음
+- 한 일: 바닥 두 개에 걸친 모듈 이음새를 지나면 Enter(B) 뒤 Exit(A)가 와서 착지 상태가 꺼지고 점프가 막히던 문제를 접촉 중 바닥 집합(`GroundContactTracker`)으로 고침. 쓰이지 않던 `maxspeed`로 수평 속도만 제한(`PlayerMoveRules`). 사망 처리 뒤 씬 재로드 전까지 이동 입력이 들어가던 것을 막음. `05.Scenes`·`08.Prefabs`·`ThirdParty/TextMesh Pro` 폴더 이름 변경 뒤 깨진 에디터 도구 하드코딩 경로와 문서 경로를 갱신
+- 결과: Unity `6000.3.22f1` 배치 컴파일 오류 0, 정식 EditMode 7/7 통과(신규 2개). Play Mode 실제 조작 확인은 하지 않음
+- 관련: 배치 실행이 만든 `ProjectSettings/TimeManager.asset` 줄바꿈 변경은 되돌림

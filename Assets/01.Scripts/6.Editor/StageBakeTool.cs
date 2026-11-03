@@ -8,7 +8,7 @@ using UnityEngine.SceneManagement;
 // 육안으로 확인하기 위한 용도이며, 실제 플레이는 항상 Stage.unity에서 런타임으로 조립됨(이 씬은 참고용).
 public static class StageBakeTool
 {
-    private const string PreviewFolder = "Assets/05. Scenes/Stage_Preview";
+    private const string PreviewFolder = "Assets/05.Scenes/Stage_Preview";
     private const string LibraryPath = "Assets/Resources/StageData/StageModuleLibrary.asset";
 
     [MenuItem("Roll Over It/Stages/Bake Selected StageDefinition To Preview Scene")]
@@ -46,7 +46,7 @@ public static class StageBakeTool
 
         if (!AssetDatabase.IsValidFolder(PreviewFolder))
         {
-            AssetDatabase.CreateFolder("Assets/05. Scenes", "Stage_Preview");
+            AssetDatabase.CreateFolder("Assets/05.Scenes", "Stage_Preview");
         }
 
         string scenePath = $"{PreviewFolder}/Stage {definition.stageNumber} (Preview).unity";

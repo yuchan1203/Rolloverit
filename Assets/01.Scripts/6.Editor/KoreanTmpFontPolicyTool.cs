@@ -11,13 +11,13 @@ using UnityEngine.SceneManagement;
 /// </summary>
 public static class KoreanTmpFontPolicyTool
 {
-    public const string RequiredFontPath = "Assets/24. TextMesh Pro/Fonts/BMJUA_ttf SDF 2.asset";
-    private const string TmpSettingsPath = "Assets/24. TextMesh Pro/Resources/TMP Settings.asset";
+    public const string RequiredFontPath = "Assets/ThirdParty/TextMesh Pro/Fonts/BMJUA_ttf SDF 2.asset";
+    private const string TmpSettingsPath = "Assets/ThirdParty/TextMesh Pro/Resources/TMP Settings.asset";
 
     private static readonly string[] UiAssetFolders =
     {
-        "Assets/05. Scenes",
-        "Assets/08. Prefabs"
+        "Assets/05.Scenes",
+        "Assets/08.Prefabs"
     };
 
     public static TMP_FontAsset RequiredFont

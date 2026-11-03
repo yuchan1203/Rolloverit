@@ -19,7 +19,7 @@
 
 ## 1. 버튼 프리팹 확인
 
-사용할 프리팹은 `Assets/08. Prefabs/2. Else/Stage Button.prefab`입니다.
+사용할 프리팹은 `Assets/08.Prefabs/2. Else/Stage Button.prefab`입니다.
 
 프리팹 루트에 다음이 있어야 합니다.
 
@@ -34,7 +34,7 @@ Button의 On Click 목록은 비워두세요. 클릭 이벤트는 `StageSelectUI
 
 현재 씬은 `Stage Button Container`가 Canvas 아래의 `StageButtonContainer` RectTransform을 올바르게 가리키며, `GridLayoutGroup`도 연결되어 있습니다. 아래 절차는 컨테이너를 다시 만들거나 다른 씬에 같은 UI를 구성할 때 참고하세요.
 
-1. `Assets/05. Scenes/StageSelect.unity`를 엽니다.
+1. `Assets/05.Scenes/StageSelect.unity`를 엽니다.
 2. Hierarchy에서 `Canvas`를 선택합니다.
 3. 우클릭 후 `UI > Empty Object`를 선택해 UI 오브젝트를 만듭니다.
    - 메뉴 이름이 다르면 임시 UI Image를 만든 뒤 Image 컴포넌트만 제거해도 됩니다.

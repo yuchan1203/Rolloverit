@@ -21,7 +21,7 @@ Phase가 닫혀도 이 파일을 쓴다. 계정 서버 연동 같은 제품 기�
 
 C# 완료 기준은 Unity `6000.3.22f1` Console 또는 배치다. `dotnet build`만으로 완료를 쓰지 않는다.
 
-초안 PR `#3` / `#4` / `#5`는 master에 머지하지 않는다. 빌드 프로파일 `Assets/13. Build Profiles/Web - Desktop - Development.asset`의 LF/CRLF dirty는 커밋·리셋하지 않는다.
+초안 PR `#3` / `#4` / `#5`는 master에 머지하지 않는다. 빌드 프로파일 `Assets/13.Build Profiles/Web - Desktop - Development.asset`의 LF/CRLF dirty는 커밋·리셋하지 않는다.
 
 ## 2. Cursor MCP
 
@@ -43,15 +43,15 @@ Overlay UI 증거는 MCP `capture_game_view`의 `source=screen`만 쓴다. `scre
 
 |경로|역할|
 |---|---|
-|`Assets/01. Scripts/`|자체 코드. `1. Managers` / `2. Controllers` / `3. Entities` / `4. UI` / `5. Data` / `6. Editor` (cs 56개, 2026-08-29)|
-|`Assets/05. Scenes/`|플레이 씬 6개: Main, StageSelect, Stage, Clear, Shop, Achievements|
+|`Assets/01.Scripts/`|자체 코드. `1.Managers` / `2.Controllers` / `3.Entities` / `4.UI` / `5.Data` / `6.Editor` / `7.Network` (cs 56개, 2026-08-29)|
+|`Assets/05.Scenes/`|플레이 씬 6개: Main, StageSelect, Stage, Clear, Shop, Achievements|
 |`Assets/Resources/StageData/`|`StageCatalog.asset`, 스테이지 정의, 모듈 라이브러리|
-|`Assets/08. Prefabs/`|스테이지 모듈·플레이 프리팹|
-|`Assets/13. Build Profiles/`|WebGL 등 빌드 프로파일|
-|`Assets/24. TextMesh Pro/`|UI 폰트. 한글은 `BMJUA_ttf SDF 2`만|
-|`Assets/20.`–`26.`|서드파티 (Skybox, BTM, vFolders, CasualGameSounds, TMP, UI Kit, MegaCity)|
+|`Assets/08.Prefabs/`|스테이지 모듈·플레이 프리팹|
+|`Assets/13.Build Profiles/`|WebGL 등 빌드 프로파일|
+|`Assets/ThirdParty/TextMesh Pro/`|UI 폰트. 한글은 `BMJUA_ttf SDF 2`만|
+|`Assets/ThirdParty/`|서드파티 (Fantasy Skybox, BTM, vFolders, CasualGameSounds, TextMesh Pro, 2D Game UI Kit, MegaCity)|
 
-계정 클라이언트: `Assets/01. Scripts/7. Network/`. 비밀값 에셋 `Assets/Resources/Settings/SupabaseConfig.asset`은 gitignore.
+계정 클라이언트: `Assets/01.Scripts/7.Network/`. 비밀값 에셋 `Assets/Resources/Settings/SupabaseConfig.asset`은 gitignore.
 
 라이브 카탈로그(2026-08-29 에디터): 스테이지 **1–10**. Stage 5–10과 `StageCatalog.asset` 변경은 작업 트리 미커밋일 수 있다. 보존만 하고 이 문서만으로 커밋하지 않는다. `StageProgression.TotalStages`는 50 그대로다.
 

@@ -40,8 +40,8 @@ Roll Over It > Phase 2 > Create Missing UI Assets
 
 이 메뉴는 없는 기본 에셋만 만듭니다.
 
-- `Assets/05. Scenes/Shop.unity`
-- `Assets/05. Scenes/Achievements.unity`
+- `Assets/05.Scenes/Shop.unity`
+- `Assets/05.Scenes/Achievements.unity`
 - 상점 카드 프리팹
 - 도전과제 카드 프리팹
 - `Assets/Resources/Settings/EconomySettings.asset`
@@ -74,12 +74,12 @@ Roll Over It > Phase 2 > Run Phase 2 Edit Mode Tests
 
 `File > Build Profiles`의 Scene List에 다음 씬이 모두 있어야 합니다.
 
-1. `Assets/05. Scenes/Main.unity`
-2. `Assets/05. Scenes/StageSelect.unity`
-3. `Assets/05. Scenes/Stage.unity`
-4. `Assets/05. Scenes/Clear.unity`
-5. `Assets/05. Scenes/Shop.unity`
-6. `Assets/05. Scenes/Achievements.unity`
+1. `Assets/05.Scenes/Main.unity`
+2. `Assets/05.Scenes/StageSelect.unity`
+3. `Assets/05.Scenes/Stage.unity`
+4. `Assets/05.Scenes/Clear.unity`
+5. `Assets/05.Scenes/Shop.unity`
+6. `Assets/05.Scenes/Achievements.unity`
 
 Shop 또는 Achievements 버튼을 눌렀을 때 씬을 찾을 수 없다는 오류가 나오면 이 목록을 확인하세요.
 
@@ -272,7 +272,7 @@ Achievements 씬에서 카드가 들어가는 곳은 `AchievementCardContainer`�
 
 ## 10. 포기 UI 확인과 수정
 
-포기 UI는 공통 `Assets/05. Scenes/Stage.unity`에 한 번만 있습니다. 각 StageDefinition이나 모듈 프리팹에 복제하지 마세요.
+포기 UI는 공통 `Assets/05.Scenes/Stage.unity`에 한 번만 있습니다. 각 StageDefinition이나 모듈 프리팹에 복제하지 마세요.
 
 Hierarchy에서 다음 구성을 확인합니다.
 
@@ -294,7 +294,7 @@ StageExitCanvas
 
 ## 11. Clear 화면 확인과 수정
 
-`Assets/05. Scenes/Clear.unity`의 `ClearSceneUI`에는 다음 참조가 연결되어야 합니다.
+`Assets/05.Scenes/Clear.unity`의 `ClearSceneUI`에는 다음 참조가 연결되어야 합니다.
 
 - Stage Title Text
 - Earned Gold Text
