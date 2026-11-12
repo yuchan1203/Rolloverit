@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Text;
 using UnityEngine;
 
-public class PlayerDataManager : MonoBehaviour
+public partial class PlayerDataManager : MonoBehaviour
 {
     public const string LocalSavePrefsKey = "roi2.save.json";
 
@@ -170,52 +170,6 @@ public class PlayerDataManager : MonoBehaviour
         return stageNumber == 1 || GetStageStars(stageNumber - 1) > 0;
     }
 
-    public string ExportSaveCode()
-    {
-        string json = JsonUtility.ToJson(Data);
-        return Convert.ToBase64String(Encoding.UTF8.GetBytes(json));
-    }
-
-    public bool ImportSaveCode(string code)
-    {
-        if (!TryPrepareImport(code, out SaveData candidate, out string error))
-        {
-            Debug.LogWarning($"[PlayerDataManager] 저장 코드 불러오기 실패: {error}");
-            return false;
-        }
-
-        // 여기까지 실패할 수 있는 모든 작업을 끝냈습니다. 이제 한 번에 교체합니다.
-        Data = candidate;
-        PersistAfterLocalChange();
-        return true;
-    }
-
-    public bool TryPrepareImport(string code, out SaveData candidate, out string error)
-    {
-        candidate = null;
-        error = null;
-        if (string.IsNullOrWhiteSpace(code))
-        {
-            error = "저장 코드가 비어 있습니다.";
-            return false;
-        }
-
-        try
-        {
-            string json = Encoding.UTF8.GetString(Convert.FromBase64String(code.Trim()));
-            SaveData loaded = JsonUtility.FromJson<SaveData>(json);
-            if (!SaveDataValidator.TryMigrateAndValidate(loaded, out candidate, out error)) return false;
-
-            EnsureDefaultSkinOwnership(candidate);
-            return true;
-        }
-        catch (Exception exception)
-        {
-            error = exception is FormatException ? "Base64 형식이 아닙니다." : "저장 코드 JSON을 읽을 수 없습니다.";
-            return false;
-        }
-    }
-
     public void NotifyDataChanged()
     {
         OnDataChanged?.Invoke();
@@ -274,85 +228,6 @@ public class PlayerDataManager : MonoBehaviour
         if (right == null) return -1;
         int byOrder = left.sortOrder.CompareTo(right.sortOrder);
         return byOrder != 0 ? byOrder : string.CompareOrdinal(left.skinId, right.skinId);
-    }
-
-    public bool TryApplyCloudJson(string json, long cloudUpdatedAtUnixMs, out string error)
-    {
-        error = null;
-        SaveData loaded = JsonUtility.FromJson<SaveData>(json);
-        if (!SaveDataValidator.TryMigrateAndValidate(loaded, out SaveData candidate, out error))
-            return false;
-
-        EnsureDefaultSkinOwnership(candidate);
-        candidate.clientUpdatedAt = Math.Max(0, cloudUpdatedAtUnixMs);
-        Data = candidate;
-        WriteLocalPrefs();
-        RefreshAchievementsAndNotify();
-        return true;
-    }
-
-    public void ApplyCloudTimestamp(long cloudUpdatedAtUnixMs)
-    {
-        if (Data == null) return;
-        Data.clientUpdatedAt = Math.Max(0, cloudUpdatedAtUnixMs);
-        WriteLocalPrefs();
-    }
-
-    private void PersistAfterLocalChange()
-    {
-        if (CloudSaveService.Instance != null && CloudSaveService.Instance.IsApplyingRemote)
-        {
-            RefreshAchievementsAndNotify();
-            return;
-        }
-
-        if (Application.isPlaying && Data != null)
-        {
-            if (!SaveProgressRules.IsDefaultProgress(Data))
-                Data.clientUpdatedAt = SaveProgressRules.NowUtcMs();
-            WriteLocalPrefs();
-        }
-
-        RefreshAchievementsAndNotify();
-        if (Application.isPlaying)
-            CloudSaveService.Instance?.NotifyLocalProgressSaved();
-    }
-
-    private void MigrateClientUpdatedAtIfNeeded()
-    {
-        if (Data == null || Data.clientUpdatedAt != 0) return;
-        if (SaveProgressRules.IsDefaultProgress(Data)) return;
-        Data.clientUpdatedAt = SaveProgressRules.NowUtcMs();
-        WriteLocalPrefs();
-    }
-
-    private SaveData LoadLocalOrNew()
-    {
-        if (!Application.isPlaying || !PlayerPrefs.HasKey(LocalSavePrefsKey))
-            return new SaveData();
-
-        string json = PlayerPrefs.GetString(LocalSavePrefsKey, string.Empty);
-        if (string.IsNullOrWhiteSpace(json))
-            return new SaveData();
-
-        try
-        {
-            SaveData loaded = JsonUtility.FromJson<SaveData>(json);
-            if (SaveDataValidator.TryMigrateAndValidate(loaded, out SaveData candidate, out _))
-                return candidate;
-        }
-        catch (Exception)
-        {
-        }
-
-        return new SaveData();
-    }
-
-    private void WriteLocalPrefs()
-    {
-        if (!Application.isPlaying || Data == null) return;
-        PlayerPrefs.SetString(LocalSavePrefsKey, JsonUtility.ToJson(Data));
-        PlayerPrefs.Save();
     }
 
     private void OnDestroy()
