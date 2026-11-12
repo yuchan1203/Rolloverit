@@ -61,7 +61,7 @@ public class ClearSceneUI : MonoBehaviour
         else SceneManager.LoadScene(GameSceneNames.StageSelect);
     }
 
-    // 기존 Clear 씬 버튼의 영속 연결을 유지하면서 목적지를 Phase 2 흐름으로 변경합니다.
+    // 기존 Clear 씬 버튼의 영속 연결을 유지하면서 목적지를 스테이지 선택으로 변경합니다.
     public void OnMainMenuButtonClicked()
     {
         OnStageSelectButtonClicked();

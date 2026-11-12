@@ -12,7 +12,7 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using UnityEngine.InputSystem.UI;
 
-public static class Phase2UISetupTool
+public static class ProjectSetupTool
 {
     private const string ScenesFolder = "Assets/05.Scenes";
     private const string UiPrefabFolder = "Assets/08.Prefabs/UI";
@@ -30,7 +30,7 @@ public static class Phase2UISetupTool
         ScenesFolder + "/Achievements.unity"
     };
 
-    [MenuItem("Roll Over It/Phase 2/Create Missing UI Assets")]
+    [MenuItem("Roll Over It/Setup/Create Missing UI Assets")]
     public static void CreateMissingUIAssets()
     {
         EnsureFolder("Assets/Resources/Settings");
@@ -44,12 +44,12 @@ public static class Phase2UISetupTool
 
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
-        Debug.Log("[Phase 2] 누락된 EconomySettings, 카드 프리팹, Shop/Achievements 씬을 생성했습니다. 기존 씬과 프리팹은 덮어쓰지 않았습니다.");
+        Debug.Log("[Project Setup] 누락된 EconomySettings, 카드 프리팹, Shop/Achievements 씬을 생성했습니다. 기존 씬과 프리팹은 덮어쓰지 않았습니다.");
     }
 
-    // 명시적으로 실행할 때만 기존 씬의 빈 Phase 2 연결을 보완합니다.
-    [MenuItem("Roll Over It/Phase 2/Install Phase 2 UI Into Existing Scenes")]
-    public static void InstallPhase2UIIntoExistingScenes()
+    // 명시적으로 실행할 때만 기존 씬의 누락된 UI 연결을 보완합니다.
+    [MenuItem("Roll Over It/Setup/Install UI Into Existing Scenes")]
+    public static void InstallUIIntoExistingScenes()
     {
         CreateMissingUIAssets();
         ConfigureExistingScene(ScenesFolder + "/Main.unity", ConfigureMainScene);
@@ -62,30 +62,30 @@ public static class Phase2UISetupTool
         ConfigureBuildSettings();
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
-        Debug.Log("[Phase 2] 기존 씬에 Phase 2 UI를 추가하고 Build Settings를 갱신했습니다.");
+        Debug.Log("[Project Setup] 기존 씬에 UI를 추가하고 Build Settings를 갱신했습니다.");
     }
 
     // CI/배치 모드에서 전체 생성과 연결을 한 번에 재현하기 위한 진입점입니다.
     public static void RunFullSetupForBatch()
     {
-        InstallPhase2UIIntoExistingScenes();
-        ValidatePhase2Setup();
+        InstallUIIntoExistingScenes();
+        ValidateProjectSetup();
     }
 
-    [MenuItem("Roll Over It/Phase 2/Validate Phase 2 Setup")]
-    public static void ValidatePhase2Setup()
+    [MenuItem("Roll Over It/Setup/Validate Project Setup")]
+    public static void ValidateProjectSetup()
     {
         int errors = 0;
         int warnings = 0;
         Action<string> error = message =>
         {
             errors++;
-            Debug.LogError("[Phase 2 Validation] " + message);
+            Debug.LogError("[Project Setup Validation] " + message);
         };
         Action<string> warning = message =>
         {
             warnings++;
-            Debug.LogWarning("[Phase 2 Validation] " + message);
+            Debug.LogWarning("[Project Setup Validation] " + message);
         };
 
         foreach (string path in RequiredScenePaths)
@@ -133,8 +133,8 @@ public static class Phase2UISetupTool
         ValidateBuildSettings(error);
         ValidateMasterManager(error);
 
-        if (errors == 0) Debug.Log($"[Phase 2 Validation] 완료: 오류 0개, 경고 {warnings}개.");
-        else Debug.LogError($"[Phase 2 Validation] 실패: 오류 {errors}개, 경고 {warnings}개. 위의 에셋 경로와 필드를 수정하세요.");
+        if (errors == 0) Debug.Log($"[Project Setup Validation] 완료: 오류 0개, 경고 {warnings}개.");
+        else Debug.LogError($"[Project Setup Validation] 실패: 오류 {errors}개, 경고 {warnings}개. 위의 에셋 경로와 필드를 수정하세요.");
     }
 
     private static void EnsureEconomySettings()
@@ -253,7 +253,7 @@ public static class Phase2UISetupTool
     {
         if (!File.Exists(path))
         {
-            Debug.LogError($"[Phase 2] 수정할 씬이 없습니다: {path}");
+            Debug.LogError($"[Project Setup] 수정할 씬이 없습니다: {path}");
             return;
         }
 
@@ -273,7 +273,7 @@ public static class Phase2UISetupTool
         if (active.IsValid() && active.rootCount == 0 && !active.isDirty)
             return EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
-        Debug.LogError("[Phase 2] 현재 무제 씬에 미저장 작업이 있어 새 씬을 안전하게 만들 수 없습니다. 먼저 씬을 저장하거나 닫으세요.");
+        Debug.LogError("[Project Setup] 현재 무제 씬에 미저장 작업이 있어 새 씬을 안전하게 만들 수 없습니다. 먼저 씬을 저장하거나 닫으세요.");
         return default;
     }
 
@@ -324,9 +324,9 @@ public static class Phase2UISetupTool
         Button back = FindButton(scene, "BackButton", "MainMenuButton");
         Button saveLoad = FindButton(scene, "SaveButton", "SaveLoadButton");
 
-        if (FindTransform(scene, "Phase2Navigation") == null)
+        if (FindTransform(scene, "MainNavigation") == null)
         {
-            GameObject navigation = CreateUiObject("Phase2Navigation", canvas.transform);
+            GameObject navigation = CreateUiObject("MainNavigation", canvas.transform);
             SetRect(navigation.GetComponent<RectTransform>(), new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-220f, 125f), new Vector2(260f, 130f));
             shop = CreateButton(navigation.transform, "ShopButton", "상점", new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -30f), new Vector2(220f, 45f));
             achievements = CreateButton(navigation.transform, "AchievementsButton", "도전과제", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 30f), new Vector2(220f, 45f));
@@ -355,10 +355,10 @@ public static class Phase2UISetupTool
         EnsureEventSystem(scene);
 
         foreach (ClearSceneUI old in FindAllInScene<ClearSceneUI>(scene)) UnityEngine.Object.DestroyImmediate(old);
-        Transform existing = FindTransform(scene, "Phase2ClearResult");
+        Transform existing = FindTransform(scene, "ClearResultPanel");
         if (existing != null) UnityEngine.Object.DestroyImmediate(existing.gameObject);
 
-        GameObject root = CreateUiObject("Phase2ClearResult", canvas.transform);
+        GameObject root = CreateUiObject("ClearResultPanel", canvas.transform);
         root.AddComponent<Image>().color = new Color(GameTheme.Background.r, GameTheme.Background.g, GameTheme.Background.b, 0.95f);
         SetRect(root.GetComponent<RectTransform>(), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(620f, 430f));
         UiCornerStyle.Apply(root, UiCornerStyle.PanelRadius);
@@ -405,7 +405,7 @@ public static class Phase2UISetupTool
         foreach (string path in RequiredScenePaths)
         {
             if (File.Exists(path)) scenes.Add(new EditorBuildSettingsScene(path, true));
-            else Debug.LogError($"[Phase 2] Build Settings에 넣을 씬이 없습니다: {path}");
+            else Debug.LogError($"[Project Setup] Build Settings에 넣을 씬이 없습니다: {path}");
         }
         EditorBuildSettings.scenes = scenes.ToArray();
     }
@@ -424,7 +424,7 @@ public static class Phase2UISetupTool
 
         catalog.definitions = validDefinitions.ToArray();
         EditorUtility.SetDirty(catalog);
-        Debug.Log("[Phase 2] StageCatalog의 비어 있는 정의 슬롯을 제거했습니다.");
+        Debug.Log("[Project Setup] StageCatalog의 비어 있는 정의 슬롯을 제거했습니다.");
     }
 
     private static void EnsureAchievementPopupInMasterPrefab()
@@ -432,7 +432,7 @@ public static class Phase2UISetupTool
         string[] results = AssetDatabase.FindAssets("MasterManager t:Prefab");
         if (results.Length != 1)
         {
-            Debug.LogError("[Phase 2] MasterManager.prefab을 하나만 찾을 수 없습니다.");
+            Debug.LogError("[Project Setup] MasterManager.prefab을 하나만 찾을 수 없습니다.");
             return;
         }
 
@@ -478,7 +478,7 @@ public static class Phase2UISetupTool
         string[] results = AssetDatabase.FindAssets("MasterManager t:Prefab");
         if (results.Length != 1)
         {
-            Debug.LogError("[Phase 2] Shop/Achievements에 넣을 MasterManager.prefab을 하나만 찾을 수 없습니다.");
+            Debug.LogError("[Project Setup] Shop/Achievements에 넣을 MasterManager.prefab을 하나만 찾을 수 없습니다.");
             return;
         }
         GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(results[0]));
@@ -813,7 +813,7 @@ public static class Phase2UISetupTool
                 else if (definition.baseGoldReward < 0 || definition.firstClearBonus < 0)
                     error($"Assets/Resources/StageData/{definition.name}.asset: 보상은 음수일 수 없습니다.");
             }
-            if (catalog.definitions.Length < 50) warning("StageCatalog에 50개보다 적은 정의가 있습니다. Phase 2 범위상 4~50 제작은 제외되어 현재는 경고입니다.");
+            if (catalog.definitions.Length < 50) warning("StageCatalog에 50개보다 적은 정의가 있습니다.");
         }
     }
 
@@ -821,7 +821,7 @@ public static class Phase2UISetupTool
     {
         if (EditorBuildSettings.scenes.Length != RequiredScenePaths.Length)
         {
-            error($"Build Settings는 Phase 2의 6개 씬만 포함해야 합니다. 현재 {EditorBuildSettings.scenes.Length}개입니다.");
+            error($"Build Settings는 정확히 6개 씬만 포함해야 합니다. 현재 {EditorBuildSettings.scenes.Length}개입니다.");
             return;
         }
         for (int index = 0; index < RequiredScenePaths.Length; index++)

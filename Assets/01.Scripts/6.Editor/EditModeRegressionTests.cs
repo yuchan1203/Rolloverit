@@ -6,9 +6,9 @@ using UnityEngine;
 using UnityEngine.Networking;
 
 // Test asmdef를 도입하지 않은 기존 프로젝트에서도 Unity 배치 모드로 실행되는 경량 Edit Mode 검증입니다.
-public static class Phase2EditModeTests
+public static class EditModeRegressionTests
 {
-    [MenuItem("Roll Over It/Phase 2/Run Phase 2 Edit Mode Tests")]
+    [MenuItem("Roll Over It/Tests/Run Edit Mode Regression Tests")]
     public static void RunAll()
     {
         DestroySingleton(PlayerDataManager.Instance);
@@ -32,7 +32,7 @@ public static class Phase2EditModeTests
             TestStageClearRequiresEveryItem();
             TestFallRuleIsIndependentFromRendering();
             TestStageBuilderCleansPartialBuild();
-            Debug.Log("[Phase 2 Tests] 통과: 16개 Edit Mode 검증.");
+            Debug.Log("[Edit Mode Regression Tests] 통과: 16개 검증.");
         }
         finally
         {
@@ -129,7 +129,7 @@ public static class Phase2EditModeTests
 
     private static void TestStageInputBlock()
     {
-        GameObject gameManagerObject = new GameObject("Phase2 GameManager Test");
+        GameObject gameManagerObject = new GameObject("GameManager Test");
         GameManager gameManager = gameManagerObject.AddComponent<GameManager>();
         gameManager.SetupStage(new StageSetup { StageNumber = 1, StarTime = 10f });
         gameManager.SetStageInputBlocked(true);
@@ -297,7 +297,7 @@ public static class Phase2EditModeTests
     private static PlayerDataManager CreatePlayerDataManager()
     {
         DestroySingleton(PlayerDataManager.Instance);
-        PlayerDataManager manager = new GameObject("Phase2 PlayerData Test").AddComponent<PlayerDataManager>();
+        PlayerDataManager manager = new GameObject("PlayerData Test").AddComponent<PlayerDataManager>();
         manager.EnsureInitialized();
         return manager;
     }
@@ -305,7 +305,7 @@ public static class Phase2EditModeTests
     private static AchievementManager CreateAchievementManager()
     {
         DestroySingleton(AchievementManager.Instance);
-        AchievementManager manager = new GameObject("Phase2 Achievement Test").AddComponent<AchievementManager>();
+        AchievementManager manager = new GameObject("AchievementManager Test").AddComponent<AchievementManager>();
         manager.EnsureInitialized();
         return manager;
     }
@@ -317,7 +317,7 @@ public static class Phase2EditModeTests
 
     private static void Require(bool condition, string message)
     {
-        if (!condition) throw new InvalidOperationException("[Phase 2 Tests] " + message);
+        if (!condition) throw new InvalidOperationException("[Edit Mode Regression Tests] " + message);
     }
 }
 #endif
