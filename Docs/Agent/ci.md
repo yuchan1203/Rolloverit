@@ -9,6 +9,6 @@ GameCI Personal 라이선스 실행에는 저장소 Actions secrets인 `UNITY_LI
 fork pull request에는 secrets가 전달되지 않으므로 신뢰된 브랜치에서 다시 실행한다.
 
 런타임 코드는 `RollOverIt.Runtime.asmdef`, 회귀 테스트는
-`Assets/Tests/EditMode/RollOverIt.EditModeTests.asmdef`로 경계를 분리한다. Phase 22의
-정식 베이스라인은 EditMode 5개이며, 이전 에디터 메뉴 기반 16개 검증도 보조 증거로 유지한다.
+`Assets/Tests/EditMode/RollOverIt.EditModeTests.asmdef`로 경계를 분리한다. 테스트 개수와 결과는
+현재 EditMode 테스트 및 CI 결과를 기준으로 한다.
 
