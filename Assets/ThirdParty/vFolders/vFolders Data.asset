@@ -34,11 +34,6 @@ MonoBehaviour:
     - c74336478c679e54e8f8cf82328acc87
     - 900e5a6fb8e018040af6e8d9efd88db0
     - 82d5474bf2468a447a9d3e1a895b58f0
-    - 248d4cfb320e4e74499c53991351be28
-    - 0ca293cd4026446488e58206e194de62
-    - b6679b3f0dea869469219c426ff6ce48
-    - a850761be0b988142aa3623c86c717c4
-    - b239be81c1615b0449c500b020b50ff3
     - 6751f1995e208854d80dcad761f179cb
     - ac6d3c0a09a296142a5afca1f1e9ae74
     - 7134625b4d2f4ed4b8e3add83f9082e7
@@ -58,12 +53,10 @@ MonoBehaviour:
     - 7f2b4589d69643b2a1b7cdbdec5d844c
     - 70e4fbfaf6eabff4fa72522f404f84bf
     - 221ab720a4beed24b9aa74c816d26f9b
-    - 9da2999d7dc2442080841888a81241c0
     - b60cf2e9d728b8844af94cdba7ef0199
     - 95dbddff7f1fb7d46b66c9db0cfebe55
     - df388e88965a3e04fa4bbd4e190ee2e2
     - 3c130316f1381054a9320df368f789c1
-    - e06054621be2cf948bfdc0e809422174
     - fb886bdc53000da429d30025eb268775
     - f675b926688803643af42ef636b3ea16
     - 94924215856a4c3da6cb312a50f8b33a
@@ -150,26 +143,6 @@ MonoBehaviour:
       isIconRecursive: 0
       isColorRecursive: 0
     - iconNameOrGuid: 
-      colorIndex: 4
-      isIconRecursive: 0
-      isColorRecursive: 0
-    - iconNameOrGuid: 
-      colorIndex: 4
-      isIconRecursive: 0
-      isColorRecursive: 1
-    - iconNameOrGuid: 
-      colorIndex: 4
-      isIconRecursive: 0
-      isColorRecursive: 1
-    - iconNameOrGuid: 
-      colorIndex: 4
-      isIconRecursive: 0
-      isColorRecursive: 1
-    - iconNameOrGuid: 
-      colorIndex: 4
-      isIconRecursive: 0
-      isColorRecursive: 1
-    - iconNameOrGuid: 
       colorIndex: 6
       isIconRecursive: 0
       isColorRecursive: 0
@@ -245,10 +218,6 @@ MonoBehaviour:
       colorIndex: 6
       isIconRecursive: 0
       isColorRecursive: 0
-    - iconNameOrGuid: 
-      colorIndex: 4
-      isIconRecursive: 0
-      isColorRecursive: 1
     - iconNameOrGuid: Prefab Icon
       colorIndex: 6
       isIconRecursive: 1
@@ -263,10 +232,6 @@ MonoBehaviour:
       isColorRecursive: 0
     - iconNameOrGuid: 
       colorIndex: 8
-      isIconRecursive: 0
-      isColorRecursive: 0
-    - iconNameOrGuid: 
-      colorIndex: 4
       isIconRecursive: 0
       isColorRecursive: 0
     - iconNameOrGuid: AudioClip Icon

@@ -40,7 +40,7 @@ C# 완료 기준은 Unity `6000.3.22f1` Console 또는 배치다. `dotnet build`
 
 |경로|역할|
 |---|---|
-|`Assets/01.Scripts/`|자체 코드. `1.Managers` / `2.Controllers` / `3.Entities` / `4.UI` / `5.Data` / `6.Editor` / `7.Network` (cs 56개, 2026-08-29)|
+|`Assets/01.Scripts/`|자체 코드 (C# 83개). `Core`, `Audio`, `Player`, `Stages`, `World`, `Save`, `Achievements`, `Shop`, `Cloud`, `UI`, `Editor`. 최대 경로 깊이 4단계. 에디터 전용 코드는 정확한 `Editor/` 폴더 아래 둔다.|
 |`Assets/05.Scenes/`|플레이 씬 6개: Main, StageSelect, Stage, Clear, Shop, Achievements|
 |`Assets/Resources/StageData/`|`StageCatalog.asset`, 스테이지 정의, 모듈 라이브러리|
 |`Assets/08.Prefabs/`|스테이지 모듈·플레이 프리팹|
@@ -48,7 +48,7 @@ C# 완료 기준은 Unity `6000.3.22f1` Console 또는 배치다. `dotnet build`
 |`Assets/ThirdParty/TextMesh Pro/`|UI 폰트. 한글은 `BMJUA_ttf SDF 2`만|
 |`Assets/ThirdParty/`|서드파티 (Fantasy Skybox, BTM, vFolders, CasualGameSounds, TextMesh Pro, 2D Game UI Kit, MegaCity)|
 
-계정 클라이언트: `Assets/01.Scripts/7.Network/`. 비밀값 에셋 `Assets/Resources/Settings/SupabaseConfig.asset`은 gitignore.
+계정 클라이언트: `Assets/01.Scripts/Cloud/`. 비밀값 에셋 `Assets/Resources/Settings/SupabaseConfig.asset`은 gitignore.
 
 라이브 카탈로그(2026-08-29 에디터): 스테이지 **1–10**. Stage 5–10과 `StageCatalog.asset` 변경은 작업 트리 미커밋일 수 있다. 보존만 하고 이 문서만으로 커밋하지 않는다. `StageProgression.TotalStages`는 50 그대로다.
 
